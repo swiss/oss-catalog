@@ -217,6 +217,9 @@ function SelectionButton({
         )
         .filter((s) => s.options.length > 0)
     : sections;
+  // "Select all" acts on what the search shows, keeping hidden selections.
+  const visibleIds = visibleSections.flatMap((s) => s.options.map((o) => o.id));
+  const allVisibleSelected = visibleIds.every((id) => selected.includes(id));
 
   const toggle = (id: string) =>
     store.set(
@@ -287,8 +290,10 @@ function SelectionButton({
               <button
                 type="button"
                 className="btn btn--bare btn--sm"
-                onClick={() => store.set(allIds)}
-                disabled={selected.length === allIds.length}
+                onClick={() =>
+                  store.set([...new Set([...selected, ...visibleIds])])
+                }
+                disabled={allVisibleSelected}
               >
                 <span className="btn__text">{selectAllLabel}</span>
               </button>
