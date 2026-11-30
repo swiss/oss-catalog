@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
 import type { WritableAtom } from "nanostores";
 import {
@@ -13,13 +13,16 @@ import {
   organisationType,
   selectedCantons,
   selectedMunicipalities,
+  selectedOrganisations,
 } from "@/stores/filters";
 import {
   findOrganisation,
   getCantonOfMunicipality,
   getOrganisationKind,
   isCantonGroup,
+  isMunicipalityGroup,
   localizedName,
+  organisationLabel,
   organisations,
 } from "@/lib/organisations";
 import { type Lang, useTranslations } from "@/i18n/utils";
@@ -41,7 +44,7 @@ export default function OrganisationTypeFilter({
 
   const softwareCounts = useMemo(() => {
     return organisationUris.reduce((counts, uri) => {
-      if (uri && getOrganisationKind(uri) !== "bund") {
+      if (uri) {
         counts.set(uri, (counts.get(uri) ?? 0) + 1);
       }
       return counts;
@@ -50,6 +53,23 @@ export default function OrganisationTypeFilter({
 
   const byLabel = (a: Option, b: Option) =>
     a.label.localeCompare(b.label, lang);
+
+  const departmentSections = useMemo(
+    (): Section[] =>
+      organisations
+        .filter((d) => !isCantonGroup(d) && !isMunicipalityGroup(d))
+        .filter((d) => d.organisations.length > 0)
+        .map((d) => ({
+          id: d.id,
+          title: organisationLabel(d, lang),
+          options: d.organisations.map((o) => ({
+            id: o.id,
+            label: organisationLabel(o, lang),
+            count: softwareCounts.get(o.id),
+          })),
+        })),
+    [lang, softwareCounts],
+  );
 
   const cantonSections = useMemo((): Section[] => {
     const group = organisations.find(isCantonGroup);
@@ -112,14 +132,19 @@ export default function OrganisationTypeFilter({
         <span className="btn__text">{t("index.filter.option.all")}</span>
       </button>
 
-      <button
-        type="button"
-        className={`btn btn--sm ${$type === "bund" ? "btn--outline" : ""}`}
-        aria-pressed={$type === "bund"}
-        onClick={() => setType("bund")}
-      >
-        <span className="btn__text">{t("index.filter.option.bund")}</span>
-      </button>
+      <SelectionButton
+        type="bund"
+        currentType={$type}
+        setType={setType}
+        store={selectedOrganisations}
+        sections={departmentSections}
+        label={t("index.filter.option.bund")}
+        openLabel={t("index.filter.option.bund.open")}
+        searchLabel={t("select.search")}
+        noResultsLabel={t("select.noresults")}
+        selectAllLabel={t("select.all")}
+        clearLabel={t("select.clear")}
+      />
       <SelectionButton
         type="cantons"
         currentType={$type}
@@ -158,6 +183,8 @@ function SelectionButton({
   selectAllLabel,
   clearLabel,
   emptyLabel,
+  searchLabel,
+  noResultsLabel,
 }: {
   type: OrganisationType;
   currentType: OrganisationType;
@@ -169,10 +196,27 @@ function SelectionButton({
   selectAllLabel: string;
   clearLabel: string;
   emptyLabel?: string;
+  /** Shows a search field, for lists too long to scan. */
+  searchLabel?: string;
+  noResultsLabel?: string;
 }) {
   const selected = useStore(store);
+  const [query, setQuery] = useState("");
   const active = currentType === type;
   const allIds = sections.flatMap((s) => s.options.map((o) => o.id));
+
+  // A matching section title (e.g. a department) keeps all its options.
+  const needle = query.trim().toLowerCase();
+  const matches = (text?: string) => !!text?.toLowerCase().includes(needle);
+  const visibleSections = needle
+    ? sections
+        .map((s) =>
+          matches(s.title)
+            ? s
+            : { ...s, options: s.options.filter((o) => matches(o.label)) },
+        )
+        .filter((s) => s.options.length > 0)
+    : sections;
 
   const toggle = (id: string) =>
     store.set(
@@ -183,7 +227,7 @@ function SelectionButton({
 
   // Anchored to the whole group, not the chevron: the label width changes with the selection count.
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => !open && setQuery("")}>
       <PopoverAnchor asChild>
         <div className="flex items-stretch">
           <button
@@ -222,11 +266,24 @@ function SelectionButton({
           </PopoverTrigger>
         </div>
       </PopoverAnchor>
-      <PopoverContent className="w-[min(28rem,90vw)] p-0 bg-white">
+      <PopoverContent className="w-[min(40rem,90vw)] p-0 bg-white">
+        {searchLabel && (
+          <div className="px-3 pt-3">
+            <input
+              type="search"
+              className="input--outline input--base w-full"
+              placeholder={searchLabel}
+              aria-label={searchLabel}
+              autoComplete="off"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b">
           <span className="text--sm font-bold">{openLabel}</span>
           {allIds.length > 0 && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 whitespace-nowrap">
               <button
                 type="button"
                 className="btn btn--bare btn--sm"
@@ -249,12 +306,15 @@ function SelectionButton({
         {allIds.length === 0 && emptyLabel && (
           <p className="px-3 py-3 text--sm">{emptyLabel}</p>
         )}
+        {needle && visibleSections.length === 0 && noResultsLabel && (
+          <p className="px-3 py-3 text--sm">{noResultsLabel}</p>
+        )}
         <fieldset
           hidden={allIds.length === 0}
           className="max-h-80 overflow-y-auto py-2 border-0"
         >
           <legend className="sr-only">{openLabel}</legend>
-          {sections.map((section) => (
+          {visibleSections.map((section) => (
             <div
               key={section.id}
               role={section.title ? "group" : undefined}

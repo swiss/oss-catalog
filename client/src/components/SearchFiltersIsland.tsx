@@ -1,14 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { Lang } from "../i18n/utils";
 import { useTranslations } from "../i18n/utils";
-import { SoftwareFilters } from "@/components/SoftwareFilters.tsx";
 import OrganisationTypeFilter from "@/components/OrganisationTypeFilter.tsx";
 import { useStore } from "@nanostores/react";
 import {
   applyFiltersFromUrl,
   searchTerm,
-  organisationType,
-  selectedOrganisations,
   syncFiltersToUrl,
 } from "@/stores/filters";
 
@@ -19,24 +16,7 @@ interface Props {
 
 export default function SearchFiltersIsland({ lang, organisationUris }: Props) {
   const t = useTranslations(lang);
-  const [isOpen, setIsOpen] = useState(false);
   const $searchTerm = useStore(searchTerm);
-  const $organisationType = useStore(organisationType);
-  const showsDepartments =
-    $organisationType === "all" || $organisationType === "bund";
-  const hasSelectedOrganisations = useStore(selectedOrganisations).length > 0;
-
-  useEffect(() => {
-    if (!showsDepartments) setIsOpen(false);
-  }, [showsDepartments]);
-
-  // Organisations can be preselected from the url (e.g. coming from a software
-  // detail page), so reveal the drawer instead of hiding an active filter.
-  useEffect(() => {
-    if (hasSelectedOrganisations) {
-      setIsOpen(true);
-    }
-  }, [hasSelectedOrganisations]);
 
   useEffect(() => {
     applyFiltersFromUrl();
@@ -81,39 +61,6 @@ export default function SearchFiltersIsland({ lang, organisationUris }: Props) {
           </button>
         </div>
       </div>
-
-      {showsDepartments && (
-        <div className={`search__filters ${isOpen ? "filters--are-open" : ""}`}>
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className={`btn btn--bare btn--sm btn--icon-left ${isOpen ? "btn--icon-180" : ""}`}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              className="icon icon--base icon--ChevronDown btn__icon"
-              aria-hidden="true"
-            >
-              <path
-                xmlns="http://www.w3.org/2000/svg"
-                d="m5.706 10.015 6.669 3.85 6.669-3.85.375.649-7.044 4.067-7.044-4.067z"
-              />
-            </svg>
-            <span className="btn__text">
-              {isOpen
-                ? t("index.search.filter.close")
-                : t("index.search.filter.open")}
-            </span>
-          </button>
-
-          <div className="search__filters__drawer" hidden={!isOpen}>
-            <div className="form__group__select">
-              <SoftwareFilters lang={lang} />
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
