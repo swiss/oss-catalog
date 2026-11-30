@@ -41,14 +41,16 @@ export const SELECTIONS = {
   },
 };
 
-/** "all" has no selection of its own; its store is always empty. */
+// "all" has no selection of its own; nothing ever writes to this store.
+const noSelection = atom<string[]>([]);
+
 export function selectionStore(type: OrganisationType) {
-  return SELECTIONS[type === "all" ? "bund" : type].store;
+  return type === "all" ? noSelection : SELECTIONS[type].store;
 }
 
 /** Keeps only the selection that belongs to the given type. */
 export function clearSelectionsForType(type: OrganisationType) {
-  const kept = type === "all" ? null : selectionStore(type);
+  const kept = selectionStore(type);
   for (const { store } of Object.values(SELECTIONS)) {
     if (store !== kept) store.set([]);
   }
