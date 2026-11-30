@@ -33,6 +33,9 @@ type Props = {
 };
 
 type Option = { id: string; label: string; count?: number };
+// Inactive buttons get a transparent border so switching type doesn't change their size.
+const variant = (active: boolean) =>
+  active ? "btn--outline" : "border border-transparent";
 type Section = { id: string; title?: string; options: Option[] };
 
 export default function OrganisationTypeFilter({
@@ -125,7 +128,7 @@ export default function OrganisationTypeFilter({
     >
       <button
         type="button"
-        className={`btn btn--sm ${$type === "all" ? "btn--outline" : ""}`}
+        className={`btn btn--sm ${variant($type === "all")}`}
         aria-pressed={$type === "all"}
         onClick={() => setType("all")}
       >
@@ -227,6 +230,12 @@ function SelectionButton({
         ? selected.filter((s) => s !== id)
         : [...selected, id],
     );
+  const selectIds = (ids: string[]) =>
+    store.set([...new Set([...selected, ...ids])]);
+  const toggleSection = (ids: string[], allSelected: boolean) =>
+    allSelected
+      ? store.set(selected.filter((id) => !ids.includes(id)))
+      : selectIds(ids);
 
   // Anchored to the whole group, not the chevron: the label width changes with the selection count.
   return (
@@ -235,20 +244,29 @@ function SelectionButton({
         <div className="flex items-stretch">
           <button
             type="button"
-            className={`btn btn--sm ${active ? "btn--outline" : ""}`}
+            className={`btn btn--sm ${variant(active)}`}
             aria-pressed={active}
             onClick={() => setType(type)}
             style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
           >
-            <span className="btn__text">
-              {selected.length > 0 ? `${label} (${selected.length})` : label}
+            {/* Invisible widest label reserves the width, so a count doesn't shift the buttons after it. */}
+            <span className="btn__text grid text-center">
+              <span
+                className="col-start-1 row-start-1 invisible"
+                aria-hidden="true"
+              >
+                {`${label} (${allIds.length})`}
+              </span>
+              <span className="col-start-1 row-start-1">
+                {selected.length > 0 ? `${label} (${selected.length})` : label}
+              </span>
             </span>
           </button>
 
           <PopoverTrigger asChild>
             <button
               type="button"
-              className={`btn btn--sm btn--icon-only ${active ? "btn--outline" : ""}`}
+              className={`btn btn--sm btn--icon-only ${variant(active)}`}
               aria-label={openLabel}
               onClick={() => setType(type)}
               style={{
@@ -290,9 +308,7 @@ function SelectionButton({
               <button
                 type="button"
                 className="btn btn--bare btn--sm"
-                onClick={() =>
-                  store.set([...new Set([...selected, ...visibleIds])])
-                }
+                onClick={() => selectIds(visibleIds)}
                 disabled={allVisibleSelected}
               >
                 <span className="btn__text">{selectAllLabel}</span>
@@ -319,36 +335,56 @@ function SelectionButton({
           className="max-h-80 overflow-y-auto py-2 border-0"
         >
           <legend className="sr-only">{openLabel}</legend>
-          {visibleSections.map((section) => (
-            <div
-              key={section.id}
-              role={section.title ? "group" : undefined}
-              aria-label={section.title}
-            >
-              {section.title && (
-                <div className="px-3 pt-2 text--sm font-bold">
-                  {section.title}
-                </div>
-              )}
-              {section.options.map((o) => (
-                <div key={o.id} className="px-3 py-1 hover:bg-gray-50">
-                  <label className="flex items-center gap-2 cursor-pointer">
+          {visibleSections.map((section) => {
+            // Acts on the visible units only, like "Select all".
+            const ids = section.options.map((o) => o.id);
+            const selectedCount = ids.filter((id) =>
+              selected.includes(id),
+            ).length;
+            const allSelected = selectedCount === ids.length;
+            return (
+              <div
+                key={section.id}
+                role={section.title ? "group" : undefined}
+                aria-label={section.title}
+              >
+                {section.title && (
+                  <label className="flex items-center gap-2 px-3 py-2 bg-gray-100 border-y text--sm font-bold cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={selected.includes(o.id)}
-                      onChange={() => toggle(o.id)}
+                      checked={allSelected}
+                      ref={(el) => {
+                        if (el)
+                          el.indeterminate = selectedCount > 0 && !allSelected;
+                      }}
+                      onChange={() => toggleSection(ids, allSelected)}
                     />
-                    <span className="pr-0.5 py-1">{o.label}</span>
-                    {o.count && (
-                      <span className="badge badge--sm badge--gray">
-                        {o.count}
-                      </span>
-                    )}
+                    {section.title}
                   </label>
-                </div>
-              ))}
-            </div>
-          ))}
+                )}
+                {section.options.map((o) => (
+                  <div
+                    key={o.id}
+                    className={`${section.title ? "pl-8" : "px-3"} pr-3 py-1 hover:bg-gray-50`}
+                  >
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(o.id)}
+                        onChange={() => toggle(o.id)}
+                      />
+                      <span className="pr-0.5 py-1">{o.label}</span>
+                      {o.count && (
+                        <span className="badge badge--sm badge--gray">
+                          {o.count}
+                        </span>
+                      )}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
         </fieldset>
       </PopoverContent>
     </Popover>
