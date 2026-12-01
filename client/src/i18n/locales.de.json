@@ -95,5 +95,9 @@
   "impressum.design": "Konzept, Design, Usability und technische Umsetzung",
   "editor.loading": "Editor wird geladen …",
   "editor.error": "Der Editor konnte nicht geladen werden.",
-  "editor.open": "Editor in neuem Fenster öffnen"
+  "editor.open": "Editor in neuem Fenster öffnen",
+  "tools.title": "OSS Hilfsmittel",
+  "tools.intro": "Leitfäden, Checklisten, Merkblätter und FAQ der Bundeskanzlei zur Veröffentlichung von Open Source Software.",
+  "tools.link.bk": "Bundeskanzlei",
+  "tools.link.github": "GitHub"
 }

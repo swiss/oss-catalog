@@ -2,18 +2,18 @@
 
 ## 1. Data and lookup
 
-- [ ] 1.1 Add `localize(value, lang)` to `client/src/lib/ossTools.ts` (German fallback, returns resolved lang) plus the `OssTool` type and the loaded list; add `client/src/lib/ossTools.test.ts` covering locale hit, German fallback, and missing value; verify with `pnpm scope:client test`
+- [x] 1.1 Add `localize(value, lang)` to `client/src/lib/ossTools.ts` (German fallback, returns resolved lang) plus the `OssTool` type and the loaded list; add `client/src/lib/ossTools.test.ts` covering locale hit, German fallback, and missing value; verify with `pnpm scope:client test`
 - [ ] 1.2 Create `client/src/data/ossTools.json` in Em002 order with the titles and URLs supplied by the maintainer (ask for them, do not invent URLs); verify `pnpm scope:client typecheck` passes
 
 ## 2. Page
 
-- [ ] 2.1 Add i18n keys `tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github` to all four `client/src/i18n/locales.*.json`; verify `pnpm scope:client typecheck` passes (keys typed from `de`)
-- [ ] 2.2 Create `client/src/pages/[locale]/oss-tools.astro` rendering the flat list per the spec (title, one link per available source, `(DE)` marker on fallback links, external links in new tab); verify `pnpm scope:client build` emits `/de/oss-tools`, `/fr/oss-tools`, `/it/oss-tools`, `/en/oss-tools`
-- [ ] 2.3 Create `client/src/pages/oss-tools.astro` using `LocaleRedirect` with `path="oss-tools"`; verify the built `/oss-tools` page redirects to a localized page
+- [x] 2.1 Add i18n keys `tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github` to all four `client/src/i18n/locales.*.json`; verify `pnpm scope:client typecheck` passes (keys typed from `de`)
+- [x] 2.2 Create `client/src/pages/[locale]/oss-tools.astro` rendering the flat list per the spec (title, one link per available source, `(DE)` marker on fallback links, external links in new tab); verify `pnpm scope:client build` emits `/de/oss-tools`, `/fr/oss-tools`, `/it/oss-tools`, `/en/oss-tools`
+- [x] 2.3 Create `client/src/pages/oss-tools.astro` using `LocaleRedirect` with `path="oss-tools"`; verify the built `/oss-tools` page redirects to a localized page
 
 ## 3. Navigation
 
-- [ ] 3.1 In `client/src/components/TopHeader.astro`, point both "OSS Hilfsmittel" links to `getRelativeLocaleUrl(lang, "oss-tools")`, remove `target="_blank"` and the unused `ossToolsUrl`; verify in the built output that the header links to `/<locale>/oss-tools`
+- [x] 3.1 In `client/src/components/TopHeader.astro`, point both "OSS Hilfsmittel" links to `getRelativeLocaleUrl(lang, "oss-tools")`, remove `target="_blank"` and the unused `ossToolsUrl`; verify in the built output that the header links to `/<locale>/oss-tools`
 
 ## 4. Integration check
 
