@@ -98,6 +98,5 @@
   "editor.open": "Open the editor in a new window",
   "tools.title": "OSS Tools",
   "tools.intro": "Guidelines, checklists, fact sheets and FAQ from the Federal Chancellery on publishing open source software.",
-  "tools.link.bk": "Federal Chancellery",
-  "tools.link.github": "GitHub"
+  "tools.link.bk": "Federal Chancellery"
 }

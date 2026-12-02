@@ -29,7 +29,7 @@ JSON, like `organisations.json`, so non-developers can edit it. Array order is d
 **Helper `src/lib/ossTools.ts`** reusing `LocalizedString` from `organisations.ts`:
 `localize(value, lang) -> { text, lang } | undefined` returning `value[lang]`, else `value.de` with `lang: "de"`. The page uses it for title and both links, and shows the language marker when the returned `lang` differs from the page locale. Alternative: inline in the `.astro` page — rejected, it can't be unit-tested.
 
-**Page `pages/[locale]/oss-tools.astro`** built on `Layout` with the same section markup as `impressum`. Link labels and page texts come from new i18n keys (`tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github`). The language marker is the uppercase locale code. Links to external documents open in a new tab. Only the BK link is rendered for now: GitHub URLs stay in `ossTools.json` but are left out of the page's link list, because the GitHub versions are not published in all languages yet. Once they are, GitHub links will replace the BK links.
+**Page `pages/[locale]/oss-tools.astro`** built on `Layout` with the same section markup as `impressum`. Link labels and page texts come from new i18n keys (`tools.title`, `tools.intro`, `tools.link.bk`). The language marker is the uppercase locale code. Links to external documents open in a new tab. Only the BK link is rendered for now: GitHub URLs stay in `ossTools.json` but are not rendered, because the GitHub versions are not published in all languages yet. Once they are, GitHub links will replace the BK links.
 
 **Header**: replace the external `ossToolsUrl` with `getRelativeLocaleUrl(lang, "oss-tools")` and drop `target="_blank"` on both entries.
 

@@ -98,6 +98,5 @@
   "editor.open": "Ouvrir l’éditeur dans une nouvelle fenêtre",
   "tools.title": "Outils d'aide OSS",
   "tools.intro": "Guides, listes de contrôle, fiches d'information et FAQ de la Chancellerie fédérale sur la publication de logiciels open source.",
-  "tools.link.bk": "Chancellerie fédérale",
-  "tools.link.github": "GitHub"
+  "tools.link.bk": "Chancellerie fédérale"
 }

@@ -7,7 +7,7 @@
 
 ## 2. Page
 
-- [x] 2.1 Add i18n keys `tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github` to all four `client/src/i18n/locales.*.json`; verify `pnpm scope:client typecheck` passes (keys typed from `de`)
+- [x] 2.1 Add i18n keys `tools.title`, `tools.intro`, `tools.link.bk` to all four `client/src/i18n/locales.*.json`; verify `pnpm scope:client typecheck` passes (keys typed from `de`)
 - [x] 2.2 Create `client/src/pages/[locale]/oss-tools.astro` rendering the flat list per the spec (title, BK link only with GitHub links hidden, `(DE)` marker on fallback links, external links in new tab); verify `pnpm scope:client build` emits `/de/oss-tools`, `/fr/oss-tools`, `/it/oss-tools`, `/en/oss-tools`
 - [x] 2.3 Create `client/src/pages/oss-tools.astro` using `LocaleRedirect` with `path="oss-tools"`; verify the built `/oss-tools` page redirects to a localized page
 
