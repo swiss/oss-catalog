@@ -7,7 +7,7 @@ The "OSS Hilfsmittel" header link sends users to an external Federal Chancellery
 ## What Changes
 
 - New localized page `/{locale}/oss-tools` listing the OSS aids as a flat list in Em002 order.
-- Each document shows its localized title and up to two links: the BK download and the GitHub Markdown version (`swiss/opensource-guidelines`), each only if a URL exists.
+- Each document shows its localized title and its BK download link. GitHub URLs (`swiss/opensource-guidelines`) are kept in the data but not shown for now; once published they will replace the BK links.
 - Missing translations of titles and links fall back to German; a link that falls back is labelled with its language (e.g. "PDF (DE)").
 - Document data (titles and URLs per locale) lives in one data file in the repo; the maintainer supplies the URLs.
 - Header "OSS Hilfsmittel" links (desktop and mobile) point to the new page and open in the same tab instead of the external BK page.

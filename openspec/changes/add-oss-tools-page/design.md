@@ -29,14 +29,14 @@ JSON, like `organisations.json`, so non-developers can edit it. Array order is d
 **Helper `src/lib/ossTools.ts`** reusing `LocalizedString` from `organisations.ts`:
 `localize(value, lang) -> { text, lang } | undefined` returning `value[lang]`, else `value.de` with `lang: "de"`. The page uses it for title and both links, and shows the language marker when the returned `lang` differs from the page locale. Alternative: inline in the `.astro` page — rejected, it can't be unit-tested.
 
-**Page `pages/[locale]/oss-tools.astro`** built on `Layout` with the same section markup as `impressum`. Link labels and page texts come from new i18n keys (`tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github`). The language marker is the uppercase locale code. Links to external documents open in a new tab.
+**Page `pages/[locale]/oss-tools.astro`** built on `Layout` with the same section markup as `impressum`. Link labels and page texts come from new i18n keys (`tools.title`, `tools.intro`, `tools.link.bk`, `tools.link.github`). The language marker is the uppercase locale code. Links to external documents open in a new tab. Only the BK link is rendered for now: GitHub URLs stay in `ossTools.json` but are left out of the page's link list, because the GitHub versions are not published in all languages yet. Once they are, GitHub links will replace the BK links.
 
 **Header**: replace the external `ossToolsUrl` with `getRelativeLocaleUrl(lang, "oss-tools")` and drop `target="_blank"` on both entries.
 
 ## Risks / Trade-offs
 
 - [BK DAM URLs change when BK re-uploads a document] → maintainer updates `ossTools.json`; out of scope to detect automatically.
-- [Until GitHub translations are published, only `en` URLs exist, so DE/FR/IT users see no GitHub link] → temporary; adding a locale URL to `ossTools.json` makes the link appear, no code change needed.
+- [GitHub links are hidden until the GitHub translations are published] → switching to GitHub later is a one-line change in the page's link list; the URLs are already in `ossTools.json`.
 - [Initial data is supplied by the maintainer] → implementation asks for the URLs before filling the data file; the page renders whatever the file contains.
 
 ## Open Questions

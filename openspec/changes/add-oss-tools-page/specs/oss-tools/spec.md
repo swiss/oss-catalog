@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lists the official OSS aids (guides, checklists, fact sheets, FAQ) inside the catalog, with localized titles and links to the documents published by the Federal Chancellery and on GitHub.
+Lists the official OSS aids (guides, checklists, fact sheets, FAQ) inside the catalog, with localized titles and links to the documents published by the Federal Chancellery.
 
 ## ADDED Requirements
 
@@ -28,20 +28,20 @@ Each document SHALL show its title in the page locale, or the German title when 
 - **WHEN** a document has no title for `en` and the user views `/en/oss-tools`
 - **THEN** the German title is shown
 
-### Requirement: Document links per source
-Each document SHALL show one link per source (BK, GitHub) that has a URL for the page locale or, failing that, for German. A source with neither SHALL show no link.
+### Requirement: Document link
+Each document SHALL show one BK link, using the URL for the page locale or, failing that, the German one. A document with neither SHALL show no link. GitHub URLs MAY be kept in the data source but SHALL NOT be shown for now; once the GitHub versions are published, they will replace the BK links.
 
-#### Scenario: Both sources available
-- **WHEN** a document has a BK and a GitHub URL for `de` and the user views `/de/oss-tools`
-- **THEN** both links are shown
+#### Scenario: Link in page locale
+- **WHEN** a document has a BK URL for `fr` and the user views `/fr/oss-tools`
+- **THEN** the French BK link is shown
 
 #### Scenario: Link falls back to German
 - **WHEN** a document has a BK URL only for `de` and the user views `/fr/oss-tools`
 - **THEN** the German BK link is shown
 
-#### Scenario: Source without usable URL
-- **WHEN** a document has a GitHub URL only for `en` and the user views `/fr/oss-tools`
-- **THEN** no GitHub link is shown for that document
+#### Scenario: GitHub link not shown
+- **WHEN** a document has a GitHub URL for `en` and the user views `/en/oss-tools`
+- **THEN** only the BK link is shown for that document
 
 ### Requirement: Fallback language is visible
 A link that falls back to German SHALL indicate the document language in its label, so users know it is not in the page language.

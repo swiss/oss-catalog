@@ -18,7 +18,7 @@ const tools = ossTools.map((tool) => ({
   title: localize(tool.title, lang),
   links: [
     { label: t("tools.link.bk"), link: localize(tool.bk, lang) },
-    { label: t("tools.link.github"), link: localize(tool.github, lang) },
+    // GitHub links hidden for now; data stays in ossTools.json
   ].filter((entry) => entry.link),
 }));
 ---
@@ -56,9 +56,11 @@ const tools = ossTools.map((tool) => ({
                 </h2>
                 <p class="meta-info download-item__meta-info">
                   <span class="meta-info__item">{label}</span>
-                  <span class="meta-info__item">
-                    {link!.lang.toUpperCase()}
-                  </span>
+                  {link!.lang !== lang && (
+                    <span class="meta-info__item">
+                      {link!.lang.toUpperCase()}
+                    </span>
+                  )}
                 </p>
               </div>
             </a>
