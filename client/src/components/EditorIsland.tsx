@@ -42,7 +42,7 @@ export default function EditorIsland({ lang }: Props) {
 
   return (
     <>
-      {state === "loading" && <p role="status">{t("editor.loading")}</p>}
+      <p role="status">{state === "loading" ? t("editor.loading") : ""}</p>
       {state === "error" && (
         <p role="alert">
           {t("editor.error")}{" "}

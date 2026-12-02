@@ -15,8 +15,7 @@ const t = useTranslations(lang);
 ---
 
 <Layout title={t("index.publiccode")}>
-  <!-- full width with little padding: the editor's two-column layout needs the room -->
-  <section class="px-4 py-6">
+  <section>
     <EditorIsland lang={lang} client:only="react" />
   </section>
 </Layout>
