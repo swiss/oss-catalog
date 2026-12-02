@@ -13,14 +13,13 @@ export async function getStaticPaths() {
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 
-const tools = ossTools.map((tool) => ({
-  id: tool.id,
-  title: localize(tool.title, lang),
-  links: [
-    { label: t("tools.link.bk"), link: localize(tool.bk, lang) },
-    // GitHub links hidden for now; data stays in ossTools.json
-  ].filter((entry) => entry.link),
-}));
+// GitHub URLs stay in ossTools.json but are not shown yet; they will replace the BK links
+const tools = ossTools
+  .map((tool) => ({
+    title: localize(tool.title, lang),
+    link: localize(tool.bk, lang),
+  }))
+  .filter((tool) => tool.link);
 ---
 
 <Layout title={t("tools.title")}>
@@ -32,41 +31,39 @@ const tools = ossTools.map((tool) => ({
   <section class="container section--default vertical-spacing">
     <p>{t("tools.intro")}</p>
     <ul class="download-items">
-      {tools.flatMap((tool) =>
-        tool.links.map(({ label, link }) => (
-          <li>
-            <a
-              class="download-item"
-              href={link!.text}
-              hreflang={link!.lang}
-              target="_blank"
-              rel="noopener"
+      {tools.map(({ title, link }) => (
+        <li>
+          <a
+            class="download-item"
+            href={link!.text}
+            hreflang={link!.lang}
+            target="_blank"
+            rel="noopener"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="icon icon--xl download-item__icon"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                class="icon icon--xl download-item__icon"
-                aria-hidden="true"
-              >
-                <path d="m19.419 13.698-.375-.649-6.294 3.634v-12.228h-.75v12.228l-6.294-3.634-.375.649 7.044 4.067z" />
-                <path d="m6.00576 19.91649h12.76855v.75h-12.76855z" />
-              </svg>
-              <div>
-                <h2 class="download-item__title" lang={tool.title?.lang}>
-                  {tool.title?.text}
-                </h2>
-                <p class="meta-info download-item__meta-info">
-                  <span class="meta-info__item">{label}</span>
-                  {link!.lang !== lang && (
-                    <span class="meta-info__item">
-                      {link!.lang.toUpperCase()}
-                    </span>
-                  )}
-                </p>
-              </div>
-            </a>
-          </li>
-        )),
-      )}
+              <path d="m19.419 13.698-.375-.649-6.294 3.634v-12.228h-.75v12.228l-6.294-3.634-.375.649 7.044 4.067z" />
+              <path d="m6.00576 19.91649h12.76855v.75h-12.76855z" />
+            </svg>
+            <div>
+              <h2 class="download-item__title" lang={title?.lang}>
+                {title?.text}
+              </h2>
+              <p class="meta-info download-item__meta-info">
+                <span class="meta-info__item">{t("tools.link.bk")}</span>
+                {link!.lang !== lang && (
+                  <span class="meta-info__item">
+                    {link!.lang.toUpperCase()}
+                  </span>
+                )}
+              </p>
+            </div>
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 </Layout>
