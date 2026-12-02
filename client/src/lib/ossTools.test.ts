@@ -23,9 +23,13 @@ describe("localize", () => {
 });
 
 describe("ossTools data", () => {
-  it("has unique ids and a German title for every document", () => {
+  it("has unique ids and a German title and BK link for every document", () => {
     const ids = ossTools.map((tool) => tool.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const tool of ossTools) expect(tool.title.de).toBeTruthy();
+    for (const tool of ossTools) {
+      expect(tool.title.de).toBeTruthy();
+      // without it the document drops off the page in locales lacking a BK link
+      expect(tool.bk?.de).toBeTruthy();
+    }
   });
 });
