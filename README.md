@@ -145,6 +145,27 @@ pnpm scope:client dev
 
 Then visit http://localhost:4321
 
+### Embedded publiccode Editor
+
+The page `/<locale>/editor` loads the [publiccode editor](https://github.com/swiss/publiccode-editor) from `PUBLIC_EDITOR_URL` (default: https://swiss.github.io/publiccode-editor).
+
+To test it with a local editor:
+
+1. In the publiccode-editor repository, build and serve `dist/`:
+
+   ```bash
+   npm run build
+   npx http-server dist -p 8080 --cors -c-1
+   ```
+
+2. In this repository, start the client and point it to the editor:
+
+   ```bash
+   PUBLIC_EDITOR_URL=http://localhost:8080 pnpm scope:client dev
+   ```
+
+3. Open http://localhost:4321/de/editor
+
 ### Known Issues
 
 - The actual deletion of a publisher or software in the database takes a while (as if it is done asynchronously in the API).
