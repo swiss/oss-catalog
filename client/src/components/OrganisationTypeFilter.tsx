@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useStore } from "@nanostores/react";
 import type { WritableAtom } from "nanostores";
 import {
@@ -13,13 +13,16 @@ import {
   organisationType,
   selectedCantons,
   selectedMunicipalities,
+  selectedOrganisations,
 } from "@/stores/filters";
 import {
   findOrganisation,
   getCantonOfMunicipality,
   getOrganisationKind,
   isCantonGroup,
+  isMunicipalityGroup,
   localizedName,
+  organisationLabel,
   organisations,
 } from "@/lib/organisations";
 import { type Lang, useTranslations } from "@/i18n/utils";
@@ -30,6 +33,9 @@ type Props = {
 };
 
 type Option = { id: string; label: string; count?: number };
+// Inactive buttons get a transparent border so switching type doesn't change their size.
+const variant = (active: boolean) =>
+  active ? "btn--outline" : "border border-transparent";
 type Section = { id: string; title?: string; options: Option[] };
 
 export default function OrganisationTypeFilter({
@@ -41,7 +47,7 @@ export default function OrganisationTypeFilter({
 
   const softwareCounts = useMemo(() => {
     return organisationUris.reduce((counts, uri) => {
-      if (uri && getOrganisationKind(uri) !== "bund") {
+      if (uri) {
         counts.set(uri, (counts.get(uri) ?? 0) + 1);
       }
       return counts;
@@ -50,6 +56,23 @@ export default function OrganisationTypeFilter({
 
   const byLabel = (a: Option, b: Option) =>
     a.label.localeCompare(b.label, lang);
+
+  const departmentSections = useMemo(
+    (): Section[] =>
+      organisations
+        .filter((d) => !isCantonGroup(d) && !isMunicipalityGroup(d))
+        .filter((d) => d.organisations.length > 0)
+        .map((d) => ({
+          id: d.id,
+          title: organisationLabel(d, lang),
+          options: d.organisations.map((o) => ({
+            id: o.id,
+            label: organisationLabel(o, lang),
+            count: softwareCounts.get(o.id),
+          })),
+        })),
+    [lang, softwareCounts],
+  );
 
   const cantonSections = useMemo((): Section[] => {
     const group = organisations.find(isCantonGroup);
@@ -105,21 +128,26 @@ export default function OrganisationTypeFilter({
     >
       <button
         type="button"
-        className={`btn btn--sm ${$type === "all" ? "btn--outline" : ""}`}
+        className={`btn btn--sm ${variant($type === "all")}`}
         aria-pressed={$type === "all"}
         onClick={() => setType("all")}
       >
         <span className="btn__text">{t("index.filter.option.all")}</span>
       </button>
 
-      <button
-        type="button"
-        className={`btn btn--sm ${$type === "bund" ? "btn--outline" : ""}`}
-        aria-pressed={$type === "bund"}
-        onClick={() => setType("bund")}
-      >
-        <span className="btn__text">{t("index.filter.option.bund")}</span>
-      </button>
+      <SelectionButton
+        type="bund"
+        currentType={$type}
+        setType={setType}
+        store={selectedOrganisations}
+        sections={departmentSections}
+        label={t("index.filter.option.bund")}
+        openLabel={t("index.filter.option.bund.open")}
+        searchLabel={t("select.search")}
+        noResultsLabel={t("select.noresults")}
+        selectAllLabel={t("select.all")}
+        clearLabel={t("select.clear")}
+      />
       <SelectionButton
         type="cantons"
         currentType={$type}
@@ -158,6 +186,8 @@ function SelectionButton({
   selectAllLabel,
   clearLabel,
   emptyLabel,
+  searchLabel,
+  noResultsLabel,
 }: {
   type: OrganisationType;
   currentType: OrganisationType;
@@ -169,10 +199,30 @@ function SelectionButton({
   selectAllLabel: string;
   clearLabel: string;
   emptyLabel?: string;
+  /** Shows a search field, for lists too long to scan. */
+  searchLabel?: string;
+  noResultsLabel?: string;
 }) {
   const selected = useStore(store);
+  const [query, setQuery] = useState("");
   const active = currentType === type;
   const allIds = sections.flatMap((s) => s.options.map((o) => o.id));
+
+  // A matching section title (e.g. a department) keeps all its options.
+  const needle = query.trim().toLowerCase();
+  const matches = (text?: string) => !!text?.toLowerCase().includes(needle);
+  const visibleSections = needle
+    ? sections
+        .map((s) =>
+          matches(s.title)
+            ? s
+            : { ...s, options: s.options.filter((o) => matches(o.label)) },
+        )
+        .filter((s) => s.options.length > 0)
+    : sections;
+  // "Select all" acts on what the search shows, keeping hidden selections.
+  const visibleIds = visibleSections.flatMap((s) => s.options.map((o) => o.id));
+  const allVisibleSelected = visibleIds.every((id) => selected.includes(id));
 
   const toggle = (id: string) =>
     store.set(
@@ -180,28 +230,43 @@ function SelectionButton({
         ? selected.filter((s) => s !== id)
         : [...selected, id],
     );
+  const selectIds = (ids: string[]) =>
+    store.set([...new Set([...selected, ...ids])]);
+  const toggleSection = (ids: string[], allSelected: boolean) =>
+    allSelected
+      ? store.set(selected.filter((id) => !ids.includes(id)))
+      : selectIds(ids);
 
   // Anchored to the whole group, not the chevron: the label width changes with the selection count.
   return (
-    <Popover>
+    <Popover onOpenChange={(open) => !open && setQuery("")}>
       <PopoverAnchor asChild>
         <div className="flex items-stretch">
           <button
             type="button"
-            className={`btn btn--sm ${active ? "btn--outline" : ""}`}
+            className={`btn btn--sm ${variant(active)}`}
             aria-pressed={active}
             onClick={() => setType(type)}
             style={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
           >
-            <span className="btn__text">
-              {selected.length > 0 ? `${label} (${selected.length})` : label}
+            {/* Invisible widest label reserves the width, so a count doesn't shift the buttons after it. */}
+            <span className="btn__text grid text-center">
+              <span
+                className="col-start-1 row-start-1 invisible"
+                aria-hidden="true"
+              >
+                {`${label} (${allIds.length})`}
+              </span>
+              <span className="col-start-1 row-start-1">
+                {selected.length > 0 ? `${label} (${selected.length})` : label}
+              </span>
             </span>
           </button>
 
           <PopoverTrigger asChild>
             <button
               type="button"
-              className={`btn btn--sm btn--icon-only ${active ? "btn--outline" : ""}`}
+              className={`btn btn--sm btn--icon-only ${variant(active)}`}
               aria-label={openLabel}
               onClick={() => setType(type)}
               style={{
@@ -222,16 +287,29 @@ function SelectionButton({
           </PopoverTrigger>
         </div>
       </PopoverAnchor>
-      <PopoverContent className="w-[min(28rem,90vw)] p-0 bg-white">
+      <PopoverContent className="w-[min(40rem,90vw)] p-0 bg-white">
+        {searchLabel && (
+          <div className="px-3 pt-3">
+            <input
+              type="search"
+              className="input--outline input--base w-full"
+              placeholder={searchLabel}
+              aria-label={searchLabel}
+              autoComplete="off"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        )}
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-b">
           <span className="text--sm font-bold">{openLabel}</span>
           {allIds.length > 0 && (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 whitespace-nowrap">
               <button
                 type="button"
                 className="btn btn--bare btn--sm"
-                onClick={() => store.set(allIds)}
-                disabled={selected.length === allIds.length}
+                onClick={() => selectIds(visibleIds)}
+                disabled={allVisibleSelected}
               >
                 <span className="btn__text">{selectAllLabel}</span>
               </button>
@@ -249,41 +327,64 @@ function SelectionButton({
         {allIds.length === 0 && emptyLabel && (
           <p className="px-3 py-3 text--sm">{emptyLabel}</p>
         )}
+        {needle && visibleSections.length === 0 && noResultsLabel && (
+          <p className="px-3 py-3 text--sm">{noResultsLabel}</p>
+        )}
         <fieldset
           hidden={allIds.length === 0}
           className="max-h-80 overflow-y-auto py-2 border-0"
         >
           <legend className="sr-only">{openLabel}</legend>
-          {sections.map((section) => (
-            <div
-              key={section.id}
-              role={section.title ? "group" : undefined}
-              aria-label={section.title}
-            >
-              {section.title && (
-                <div className="px-3 pt-2 text--sm font-bold">
-                  {section.title}
-                </div>
-              )}
-              {section.options.map((o) => (
-                <div key={o.id} className="px-3 py-1 hover:bg-gray-50">
-                  <label className="flex items-center gap-2 cursor-pointer">
+          {visibleSections.map((section) => {
+            // Acts on the visible units only, like "Select all".
+            const ids = section.options.map((o) => o.id);
+            const selectedCount = ids.filter((id) =>
+              selected.includes(id),
+            ).length;
+            const allSelected = selectedCount === ids.length;
+            return (
+              <div
+                key={section.id}
+                role={section.title ? "group" : undefined}
+                aria-label={section.title}
+              >
+                {section.title && (
+                  <label className="flex items-center gap-2 px-3 py-2 bg-gray-100 border-y text--sm font-bold cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={selected.includes(o.id)}
-                      onChange={() => toggle(o.id)}
+                      checked={allSelected}
+                      ref={(el) => {
+                        if (el)
+                          el.indeterminate = selectedCount > 0 && !allSelected;
+                      }}
+                      onChange={() => toggleSection(ids, allSelected)}
                     />
-                    <span className="pr-0.5 py-1">{o.label}</span>
-                    {o.count && (
-                      <span className="badge badge--sm badge--gray">
-                        {o.count}
-                      </span>
-                    )}
+                    {section.title}
                   </label>
-                </div>
-              ))}
-            </div>
-          ))}
+                )}
+                {section.options.map((o) => (
+                  <div
+                    key={o.id}
+                    className={`${section.title ? "pl-8" : "px-3"} pr-3 py-1 hover:bg-gray-50`}
+                  >
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(o.id)}
+                        onChange={() => toggle(o.id)}
+                      />
+                      <span className="pr-0.5 py-1">{o.label}</span>
+                      {o.count && (
+                        <span className="badge badge--sm badge--gray">
+                          {o.count}
+                        </span>
+                      )}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
         </fieldset>
       </PopoverContent>
     </Popover>

@@ -40,8 +40,7 @@ const homeUrl = getRelativeLocaleUrl(lang, "");
 const orgFilterParams = new URLSearchParams();
 if (orgUri) {
   const orgType = ORGANISATION_TYPE_BY_KIND[getOrganisationKind(orgUri)];
-  // federal organisations keep the default "all" type, like the department filter
-  if (orgType !== "bund") orgFilterParams.set("type", orgType);
+  orgFilterParams.set("type", orgType);
   orgFilterParams.append(SELECTIONS[orgType].param, orgUri);
 }
 const organisationUrl = orgFilterParams.toString()

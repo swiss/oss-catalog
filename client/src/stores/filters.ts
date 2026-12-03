@@ -41,9 +41,11 @@ export const SELECTIONS = {
   },
 };
 
-/** "all" filters by the federal organisation selection. */
+// "all" has no selection of its own; nothing ever writes to this store.
+const noSelection = atom<string[]>([]);
+
 export function selectionStore(type: OrganisationType) {
-  return SELECTIONS[type === "all" ? "bund" : type].store;
+  return type === "all" ? noSelection : SELECTIONS[type].store;
 }
 
 /** Keeps only the selection that belongs to the given type. */
@@ -62,7 +64,9 @@ export function applyFiltersFromUrl() {
 
   const params = new URLSearchParams(window.location.search);
 
-  const type = params.get("type");
+  // Older links selected federal organisations without a type.
+  const type =
+    params.get("type") ?? (params.has("organisations") ? "bund" : null);
   organisationType.set(type && isOrganisationType(type) ? type : "all");
 
   for (const { store, param, isValid } of Object.values(SELECTIONS)) {
