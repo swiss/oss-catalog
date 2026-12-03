@@ -95,5 +95,8 @@
   "impressum.design": "Concetto, design, usability e realizzazione tecnica",
   "editor.loading": "Caricamento dell’editor …",
   "editor.error": "Impossibile caricare l’editor.",
-  "editor.open": "Aprire l’editor in una nuova finestra"
+  "editor.open": "Aprire l’editor in una nuova finestra",
+  "tools.title": "Guida OSS",
+  "tools.intro": "Guide, liste di controllo, schede informative e FAQ della Cancelleria federale sulla pubblicazione di software open source.",
+  "tools.link.bk": "Cancelleria federale"
 }

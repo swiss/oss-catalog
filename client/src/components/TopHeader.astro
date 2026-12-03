@@ -8,7 +8,7 @@ const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const homeUrl = getRelativeLocaleUrl(lang);
 const editorUrl = getRelativeLocaleUrl(lang, "editor");
-const ossToolsUrl = `https://www.bk.admin.ch/bk/${Astro.currentLocale}/home/digitale-transformation-ikt-lenkung/bundesarchitektur/open_source_software/hilfsmittel_oss.html`;
+const ossToolsUrl = getRelativeLocaleUrl(lang, "oss-tools");
 ---
 
 <div class="top-header">
@@ -39,11 +39,7 @@ const ossToolsUrl = `https://www.bk.admin.ch/bk/${Astro.currentLocale}/home/digi
               </a>
             </li>
             <li>
-              <a
-                class="meta-navigation__item"
-                href={ossToolsUrl}
-                target="_blank"
-              >
+              <a class="meta-navigation__item" href={ossToolsUrl}>
                 {t("index.tools")}
               </a>
             </li>
@@ -72,9 +68,7 @@ const ossToolsUrl = `https://www.bk.admin.ch/bk/${Astro.currentLocale}/home/digi
             </a>
           </li>
           <li>
-            <a class="meta-navigation__item"
-               href={ossToolsUrl}
-               target="_blank">
+            <a class="meta-navigation__item" href={ossToolsUrl}>
               {t("index.tools")}
             </a>
           </li>

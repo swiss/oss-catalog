@@ -1,0 +1,218 @@
+[
+  {
+    "id": "em002",
+    "title": {
+      "de": "Em002 Strategischer Leitfaden OSS",
+      "fr": "Em002 Guide stratégique",
+      "it": "Em002 Guida strategica",
+      "en": "Em002 Strategic Guidelines"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/Xk7DEGdpfJd2/Em002%20Strategischer%20Leitfaden%20OSS.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/Xk7DEGdpfJd2/Em002%20Guide%20strat%C3%A9gique%20OSS.pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/Xk7DEGdpfJd2/Em002%20Guida%20strategica%20Software%20a%20codice%20sorgente%20aperto%20nell%E2%80%99Amministrazione%20federale.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/Xk7DEGdpfJd2/Em002%20Strategic%20Guidelines%20for%20Open%20Source%20Software%20in%20the%20Federal%20Administration.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002.md"
+    }
+  },
+  {
+    "id": "em002-1",
+    "title": {
+      "de": "Em002-1 Praxis Leitfaden OSS",
+      "fr": "Em002-1 Guide pratique Administration fédérale et logiciels ouvert",
+      "it": "Em002-1 Guida pratica Software a codice sorgente aperto nell'Amministrazione federale",
+      "en": "Em002-1 Practical Guidelines for Open Source Software in the Federal Administration"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/xbzqvghQkxus/Em002-1%20Praxis%20Leitfaden%20OSS.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/xbzqvghQkxus/Em002-1%20Guide%20pratique%20OSS.pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/xbzqvghQkxus/Em002-1%20Guida%20pratica%20Software%20a%20codice%20sorgente%20aperto%20nell%E2%80%99Amministrazione%20federale.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/xbzqvghQkxus/Em002-1%20Practical%20Guidelines%20for%20Open%20Source%20Software%20in%20the%20Federal%20Administration.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-1.md"
+    }
+  },
+  {
+    "id": "em002-2",
+    "title": {
+      "de": "Em002-2 Anleitung zur Veröffentlichung von OSS",
+      "fr": "Em002-2 Instructions pour la publication de logiciels ouvert",
+      "it": "Em002-2 Istruzioni sulla pubblicazione di software a codice sorgente aperto",
+      "en": "Em002-2 Instructions for Publishing Open Source Software"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/x1db81jEkYFk/Em002-2%20Anleitung%20zur%20Ver%C3%B6ffentlichung%20von%20OSS.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/x1db81jEkYFk/Em002-2%20Instructions%20pour%20la%20publication%20de%20logiciels%20ouverts%20(3).pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/x1db81jEkYFk/Em002-2%20Istruzioni%20sulla%20pubblicazione%20di%20software%20a%20codice%20sorgente%20aperto.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/x1db81jEkYFk/Em002-2%20Instructions%20for%20Publishing%20OSS.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-2.md"
+    }
+  },
+  {
+    "id": "em002-2.1",
+    "title": {
+      "de": "Em002-2.1 Checkliste OSS Vorabklärung",
+      "fr": "Em002-2.1 Liste de contrôle OSS Examen préalable",
+      "it": "Em002-2.1 Lista di controllo OSS Chiarimenti preliminari",
+      "en": "Em002-2.1 OSS Preliminary Assessment Checklist"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/hpaS3SGBEn72/Em002-2.1%20Checkliste%20OSS%20Vorabkl%C3%A4rung.docx",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/hpaS3SGBEn72/Em002-2.1%20Liste%20de%20contr%C3%B4le%20OSS%20Examen%20pr%C3%A9alable%20(1).docx",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/hpaS3SGBEn72/Em002-2.1%20Lista%20di%20controllo%20Chiarimenti%20preliminari%20(1).docx",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/hpaS3SGBEn72/Em002-2.1%20OSS%20Preliminary%20Assessment%20Checklist%20(1).docx"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/Em002-2.1%20Checklist%20OSS%20Preliminary%20Assessment.odt"
+    }
+  },
+  {
+    "id": "em002-2.2",
+    "title": {
+      "de": "Em002-2.2 Checkliste OSS Analyse und Aufbereitung",
+      "fr": "Em002-2.2 Liste de contrôle OSS Analyse et préparation",
+      "it": "Em002-2.2 Lista di controllo OSS Analisi e preparazione",
+      "en": "Em002-2.2 OSS Analysis and Preparation Checklist"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/JyKVEVAcblCR/Em002-2.2%20Checkliste%20OSS%20Analyse%20und%20Aufbereitung.docx",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/JyKVEVAcblCR/Em002-2.2%20Liste%20de%20contr%C3%B4le%20OSS%20Analyse%20et%20pr%C3%A9paration%20(1).docx",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/JyKVEVAcblCR/Em002-2.2%20Lista%20di%20controllo%20OSS%20Analisi%20e%20preparazione%20(1).docx",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/JyKVEVAcblCR/Em002-2.2%20OSS%20Analysis%20and%20Preparation%20Checklist%20(1).docx"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/Em002-2.2%20Checklist%20OSS%20Analysis%20and%20Preparation.odt"
+    }
+  },
+  {
+    "id": "em002-2.3",
+    "title": {
+      "de": "Em002-2.3 Checkliste OSS Freigabe und Publikation",
+      "fr": "Em002-2.3 Liste de contrôle OSS Mise à disposition et publication",
+      "it": "Em002-2.3 Lista di controllo OSS Rilascio e pubblicazione",
+      "en": "Em002-2.3 OSS Release and Publication Checklist"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/5XA4pSZMmGTT/Em002-2.3%20Checkliste%20OSS%20Freigabe%20und%20Publikation%20(3).docx",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/5XA4pSZMmGTT/Em002-2.3%20Liste%20de%20contr%C3%B4le%20OSS%20Mise%20%C3%A0%20disposition%20et%20publication%20(1).docx",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/5XA4pSZMmGTT/Em002-2.3%20Lista%20di%20controllo%20OSS%20Rilascio%20e%20pubblicazione%20(1).docx",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/5XA4pSZMmGTT/Em002-2.3%20OSS%20Release%20and%20Publication%20Checklist%20(2).docx"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/Em002-2.3%20Checklist%20OSS%20Release%20and%20Publication.odt"
+    }
+  },
+  {
+    "id": "em002-3",
+    "title": {
+      "de": "Em002-3 Leitfaden OSS-Lizenzen",
+      "fr": "Em002-3 Guide Licences OSS",
+      "it": "Em002-3 Guida Licenze OSS",
+      "en": "Em002-3 OSS Licensing Guidelines"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/YmNC-9SSVgfZ/Em002-3%20Leitfaden%20OSS-Lizenzen.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/YmNC-9SSVgfZ/Em002-3%20Guide%20Licences%20OSS%20(4).pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/YmNC-9SSVgfZ/Em002-3%20Guida%20Licenze%20OSS.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/YmNC-9SSVgfZ/Em002-3%20OSS%20Licensing%20Guidelines.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-3.md"
+    }
+  },
+  {
+    "id": "em002-4",
+    "title": {
+      "de": "Em002-4 Leitfaden OSS Community",
+      "fr": "Em002-4 Guide Communauté OSS",
+      "it": "Em002-4 Guida Community OSS",
+      "en": "Em002-4 OSS Community Guidelines"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/4B3XeOLwUI9S/Em002-4%20Leitfaden%20OSS%20Community.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/4B3XeOLwUI9S/Em002-4%20Guide%20Communaut%C3%A9%20OSS.pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/4B3XeOLwUI9S/Em002-4%20Guida%20Community%20OSS.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/4B3XeOLwUI9S/Em002-4%20OSS%20Community%20Guidelines.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-4.md"
+    }
+  },
+  {
+    "id": "em002-4.1",
+    "title": {
+      "de": "Em002-4.1 Checkliste OSS Community",
+      "fr": "Em002-4.1 Liste de contrôle Communauté OSS",
+      "it": "Em002-4.1 Lista di controllo Community OSS",
+      "en": "Em002-4.1 OSS Community Checklist"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/X9MFXWHou3nu/Em002-4.1%20OSS%20Community%20Checklist%20(3).docx",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/X9MFXWHou3nu/Em002-4.1%20Liste%20de%20contr%C3%B4le%20Communaut%C3%A9%20OSS%20(1).docx",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/X9MFXWHou3nu/Em002-4.1%20Lista%20di%20controllo%20Community%20OSS%20(1).docx",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/X9MFXWHou3nu/Em002-4.1%20Checkliste%20OSS%20Community%20(3).docx"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/Em002-4.1%20Checklist%20OSS%20Community.odt"
+    }
+  },
+  {
+    "id": "em002-5",
+    "title": {
+      "de": "Em002-5 Merkblatt OSS-Hilfsmittel",
+      "fr": "Em002-5 Aide-mémoire OSS Appliquer l’art. 9 LMET",
+      "it": "Em002-5 Promemoria OSS Applicare l'art. 9 LMeCA",
+      "en": "Em002-5 Information sheet. Application of OSS Article 9 EMOTA"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/3b4VwrZzTcGr/Em002-5%20Merkblatt%20OSS-Hilfsmittel-DE.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/3b4VwrZzTcGr/Em002-5%20Aide-m%C3%A9moire%20OSS%20Appliquer%20l%E2%80%99art.%209%20LMETA%20(2).pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/3b4VwrZzTcGr/Em002-5%20Promemoria%20OSS%20Applicare%20l%E2%80%99art.%209%20LMeCA%20(3).pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/3b4VwrZzTcGr/Em002-5%20Information%20sheet%20-%20Application%20of%20OSS%20Article%209%20EMOTA%20(2).pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-5.md"
+    }
+  },
+  {
+    "id": "em002-6",
+    "title": {
+      "de": "Em002-6 FAQ OSS",
+      "fr": "Em002-6 Foire aux questions sur la publication d’OSS (FAQ OSS)",
+      "it": "Em002-6 Domande frequenti sulla pubblicazione di OSS (FAQ OSS)",
+      "en": "Em002-6 Frequently Asked Questions about Publishing OSS (FAQ-OSS)"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/OmKVvt8e0eVp/Em002-6%20FAQ-OSS.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/OmKVvt8e0eVp/Em002-6%20FAQ%20OSS.pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/OmKVvt8e0eVp/Em002-6%20Domande%20frequenti%20sulla%20%20pubblicazione%20di%20OSS%20(FAQ%20OSS).pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/OmKVvt8e0eVp/Em002-6%20FAQ%20about%20OSS.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-6.md"
+    }
+  },
+  {
+    "id": "em002-7",
+    "title": {
+      "de": "Em002-7 Strategische Aspekte zu Beschaffung und OSS",
+      "fr": "Em002-7 Acquisition et OSS – Aspects stratégiques",
+      "it": "Em002-7 Aspetti strategici relativi agli appalti e ai software open source",
+      "en": "Em002-7 Strategic Aspects of Procurement and Open Source Software"
+    },
+    "bk": {
+      "de": "https://www.bk.admin.ch/dam/de/sd-web/fHAXfW6Xy33w/Em002-7%20Strategische%20Aspekte%20zu%20Beschaffung%20und%20OSS.pdf",
+      "fr": "https://www.bk.admin.ch/dam/fr/sd-web/fHAXfW6Xy33w/Em002-7%20Acquisition%20et%20OSS%20-%20Aspects%20strat%C3%A9giques.pdf",
+      "it": "https://www.bk.admin.ch/dam/it/sd-web/fHAXfW6Xy33w/Em002-7%20Aspetti%20strategici%20relativi%20agli%20appalti%20e%20ai%20software%20open%20source.pdf",
+      "en": "https://www.bk.admin.ch/dam/en/sd-web/fHAXfW6Xy33w/Em002-7%20Strategic%20Aspects%20of%20Procurement%20and%20OSS.pdf"
+    },
+    "github": {
+      "en": "https://github.com/swiss/opensource-guidelines/blob/main/docs/en/em002-7.md"
+    }
+  }
+]
