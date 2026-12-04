@@ -8,6 +8,7 @@ import { load } from "js-yaml";
 import { hashUrl } from "@/utils/hash";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
+import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
 
 export async function getStaticPaths() {
   const softwares = await getSoftwares();
@@ -35,6 +36,7 @@ const software: Software = {
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const homeUrl = getRelativeLocaleUrl(lang);
+const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
 const softwareName = software.publiccode.name;
@@ -63,6 +65,18 @@ const softwareName = software.publiccode.name;
     >
   </div>
   <div class="container vertical-spacing">
+    {
+      publiccodeInvalid && (
+        <div class="notification notification--warning">
+          <div class="notification__content">
+            {t("software.publiccodeWarning")}{" "}
+            <a href={getRelativeLocaleUrl(lang, "publiccode-status")}>
+              {t("software.publiccodeWarning.link")}
+            </a>
+          </div>
+        </div>
+      )
+    }
     <h1 class="h2">{t("software.title")}</h1>
     <SoftwareDetail software={software} />
   </div>

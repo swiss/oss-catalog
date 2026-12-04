@@ -119,6 +119,12 @@ const buildDateFormatted = `${buildDate.toLocaleDateString(dateLocale, {
                 >{t("footer.impressum")}</a
               >
             </li>
+            <li>
+              <a
+                href={getRelativeLocaleUrl(lang, "publiccode-status")}
+                class="footer__link">{t("footer.publiccodeStatus")}</a
+              >
+            </li>
             <li class="grow"></li>
             <li>
               <a

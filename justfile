@@ -71,6 +71,24 @@ build-frontend:
     pnpm install
     pnpm scope:client build
 
+# Production API, same as in .github/workflows/build.yaml
+live_api := "https://oss-catalog-api.ocp.cloudscale.puzzle.ch/v1"
+
+alias sfl := start-frontend-live
+[group('frontend')]
+[doc('Start the frontend in dev mode against the live API')]
+start-frontend-live:
+    pnpm install
+    API_BASEURL={{live_api}} pnpm scope:client dev
+
+alias bfl := build-frontend-live
+[group('frontend')]
+[doc('Build the frontend against the live API and preview it')]
+build-frontend-live:
+    pnpm install
+    API_BASEURL={{live_api}} pnpm scope:client build
+    pnpm scope:client preview
+
 alias sd := seed
 [group('api')]
 [doc('Add sample publishers, software and logs to the API (empty database expected)')]

@@ -27,7 +27,14 @@ for (let i = 0; ; i++) {
   await new Promise((resolve) => setTimeout(resolve, 1000));
 }
 
+// Log messages in the format of italia/publiccode-crawler: result lines are keyed by "owner/repo".
+function crawlLog(url, result) {
+  const name = new URL(url).pathname.slice(1);
+  return `[${url}] publiccode.yml found at ${url}/raw/HEAD/publiccode.yml\n[${name}] ${result}\n`;
+}
+
 let created = 0;
+const listed = [];
 for (const { software, ...publisher } of publishers) {
   if (!(await post("/publishers", publisher))) {
     console.log(`skip ${publisher.description}: already exists`);
@@ -39,9 +46,28 @@ for (const { software, ...publisher } of publishers) {
     const result = await post("/software", { url, publiccodeYml });
     if (!result) throw new Error(`software ${url} already exists, reset the database first`);
     const { id } = result;
-    await post(`/software/${id}/logs`, { message: `[${url}] GOOD publiccode.yml` });
+    await post(`/software/${id}/logs`, { message: crawlLog(url, "GOOD publiccode.yml") });
+    listed.push({ id, url });
     created++;
   }
   console.log(`added ${publisher.description} with ${software.length} software`);
 }
-if (created) await post("/logs", { message: `Seed finished: ${created} software added` });
+if (created) {
+  // Invalid samples for the publiccode.yml error page: a listed software whose newest crawl failed
+  // (after the GOOD log above) and a repository that never got listed (unattached log).
+  const broken = listed[0];
+  await post(`/software/${broken.id}/logs`, {
+    message: crawlLog(
+      broken.url,
+      "BAD publiccode.yml: publiccode.yml:8:3: error: description.de.shortDescription: required\n" +
+        "publiccode.yml:14:1: warning: legal.license: SPDX expression is deprecated",
+    ),
+  });
+  await post("/logs", {
+    message: crawlLog(
+      "https://github.com/example-vd/formulaire-en-ligne",
+      "BAD publiccode.yml: publiccode.yml:3:1: error: yaml: line 3: mapping values are not allowed in this context",
+    ),
+  });
+  await post("/logs", { message: `Seed finished: ${created} software added` });
+}
