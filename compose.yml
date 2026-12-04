@@ -1,6 +1,6 @@
 services:
   api:
-    image: ghcr.io/italia/developers-italia-api:v1.3.0
+    image: ghcr.io/italia/developers-italia-api:v1.4.0
     env_file: ".env" # Must define PASETO_KEY
     environment:
       DATABASE_DSN: "host=db user=postgres password=postgres dbname=postgres port=5432"
@@ -30,7 +30,7 @@ services:
       start_period: 10s
 
   crawler:
-    image: italia/publiccode-crawler:aad6661f # should match the version used in the build workflow
+    image: italia/publiccode-crawler:19fd885a # should match the version used in the build workflow
     depends_on:
       - api
 
