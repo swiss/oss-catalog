@@ -36,9 +36,10 @@ const software: Software = {
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const homeUrl = getRelativeLocaleUrl(lang);
-const publiccodeInvalid = (await getInvalidRepositories()).some(
-  (repo) => repo.listed && repo.key === repoKey(software.url),
-);
+// The warning is optional: a /logs failure must not block the build of the catalogue.
+const publiccodeInvalid = (
+  await getInvalidRepositories().catch(() => [])
+).some((repo) => repo.listed && repo.key === repoKey(software.url));
 
 const softwareDescription = getDescription(software.publiccode, lang);
 const softwareName = software.publiccode.name;
