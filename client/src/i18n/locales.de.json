@@ -98,5 +98,18 @@
   "editor.open": "Editor in neuem Fenster öffnen",
   "tools.title": "OSS Hilfsmittel",
   "tools.intro": "Leitfäden, Checklisten, Merkblätter und FAQ der Bundeskanzlei zur Veröffentlichung von Open Source Software.",
-  "tools.link.bk": "Bundeskanzlei"
+  "tools.link.bk": "Bundeskanzlei",
+  "footer.publiccodeStatus": "publiccode.yml-Fehler",
+  "status.title": "Fehler in publiccode.yml-Dateien",
+  "status.intro": "Repositories, bei denen der letzte Crawl Fehler in der publiccode.yml gefunden hat (Crawls der letzten {days} Tage). Ihre Software wird nicht in den Katalog aufgenommen oder ihr Eintrag nicht aktualisiert. Diese Seite wird alle 6 Stunden aktualisiert.",
+  "status.other": "Software kann auch fehlen, weil ihr Repository keine publiccode.yml enthält oder zu keiner registrierten Organisation gehört.",
+  "status.empty": "Der letzte Crawl hat keine Fehler gefunden.",
+  "status.column.repository": "Repository",
+  "status.column.date": "Gecrawlt",
+  "status.column.messages": "Meldungen",
+  "status.level.error": "Fehler",
+  "status.level.warning": "Warnung",
+  "status.catalogEntry": "Katalogeintrag",
+  "software.publiccodeWarning": "Der letzte Crawl hat Fehler in der publiccode.yml dieser Software gefunden. Die angezeigten Informationen sind möglicherweise veraltet.",
+  "software.publiccodeWarning.link": "Fehler anzeigen"
 }

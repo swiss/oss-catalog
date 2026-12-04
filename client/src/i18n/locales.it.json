@@ -98,5 +98,18 @@
   "editor.open": "Aprire l’editor in una nuova finestra",
   "tools.title": "Guida OSS",
   "tools.intro": "Guide, liste di controllo, schede informative e FAQ della Cancelleria federale sulla pubblicazione di software open source.",
-  "tools.link.bk": "Cancelleria federale"
+  "tools.link.bk": "Cancelleria federale",
+  "footer.publiccodeStatus": "Errori publiccode.yml",
+  "status.title": "Errori nei file publiccode.yml",
+  "status.intro": "Repository in cui l'ultimo crawl ha trovato errori nel file publiccode.yml (crawl degli ultimi {days} giorni). Il loro software non viene aggiunto al catalogo o la sua voce non viene aggiornata. Questa pagina viene aggiornata ogni 6 ore.",
+  "status.other": "Un software può mancare anche perché il suo repository non contiene un file publiccode.yml o non appartiene a un'organizzazione registrata.",
+  "status.empty": "L'ultimo crawl non ha trovato errori.",
+  "status.column.repository": "Repository",
+  "status.column.date": "Crawl del",
+  "status.column.messages": "Messaggi",
+  "status.level.error": "Errore",
+  "status.level.warning": "Avviso",
+  "status.catalogEntry": "Voce del catalogo",
+  "software.publiccodeWarning": "L'ultimo crawl ha trovato errori nel file publiccode.yml di questo software. Le informazioni mostrate potrebbero non essere aggiornate.",
+  "software.publiccodeWarning.link": "Mostra errori"
 }

@@ -98,5 +98,18 @@
   "editor.open": "Open the editor in a new window",
   "tools.title": "OSS Tools",
   "tools.intro": "Guidelines, checklists, fact sheets and FAQ from the Federal Chancellery on publishing open source software.",
-  "tools.link.bk": "Federal Chancellery"
+  "tools.link.bk": "Federal Chancellery",
+  "footer.publiccodeStatus": "publiccode.yml errors",
+  "status.title": "Errors in publiccode.yml files",
+  "status.intro": "Repositories whose most recent crawl found errors in their publiccode.yml (crawls of the last {days} days). Their software is not added to the catalogue, or its entry is not updated. This page is updated every 6 hours.",
+  "status.other": "Software can also be missing because its repository has no publiccode.yml or does not belong to a registered organisation.",
+  "status.empty": "The most recent crawl found no errors.",
+  "status.column.repository": "Repository",
+  "status.column.date": "Crawled",
+  "status.column.messages": "Messages",
+  "status.level.error": "Error",
+  "status.level.warning": "Warning",
+  "status.catalogEntry": "Catalogue entry",
+  "software.publiccodeWarning": "The most recent crawl found errors in the publiccode.yml of this software. The information shown may be outdated.",
+  "software.publiccodeWarning.link": "Show errors"
 }

@@ -1,0 +1,119 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Layout from "@/layouts/Layout.astro";
+import { type Lang, useTranslations } from "@/i18n/utils";
+import { locales } from "@/i18n/locales";
+import {
+  getInvalidRepositories,
+  LOG_WINDOW_DAYS,
+} from "@/lib/publiccodeStatus";
+import { getPubliccodeYmlUrl } from "@/lib/repoUrl";
+import { hashUrl } from "@/utils/hash";
+
+export async function getStaticPaths() {
+  return Object.keys(locales).map((locale) => ({
+    params: { locale },
+  }));
+}
+
+const lang = Astro.currentLocale as Lang;
+const t = useTranslations(lang);
+const repositories = await getInvalidRepositories();
+const dateFormat = new Intl.DateTimeFormat(lang, {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Europe/Zurich",
+});
+const levelLabel = (level: string) =>
+  level === "error"
+    ? t("status.level.error")
+    : level === "warning"
+      ? t("status.level.warning")
+      : level;
+---
+
+<Layout title={t("status.title")}>
+  <section class="section bg--secondary-50">
+    <div class="container">
+      <h1 class="section__title">{t("status.title")}</h1>
+    </div>
+  </section>
+  <section class="container section--default vertical-spacing">
+    <p>{t("status.intro", { days: LOG_WINDOW_DAYS })}</p>
+    <p>{t("status.other")}</p>
+    {
+      repositories.length === 0 ? (
+        <div class="notification notification--info">
+          <div class="notification__content">{t("status.empty")}</div>
+        </div>
+      ) : (
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{t("status.column.repository")}</th>
+              <th>{t("status.column.date")}</th>
+              <th>{t("status.column.messages")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {repositories.map((repo) => {
+              const ymlUrl = getPubliccodeYmlUrl(repo.url);
+              return (
+                <tr>
+                  <td>
+                    {repo.url ? (
+                      <a href={repo.url} target="_blank" rel="noopener">
+                        {repo.name}
+                      </a>
+                    ) : (
+                      repo.name
+                    )}
+                    {repo.listed && repo.url && (
+                      <div>
+                        <a
+                          href={getRelativeLocaleUrl(
+                            lang,
+                            `softwares/${hashUrl(repo.url)}`,
+                          )}
+                        >
+                          {t("status.catalogEntry")}
+                        </a>
+                      </div>
+                    )}
+                  </td>
+                  <td>{dateFormat.format(new Date(repo.crawledAt))}</td>
+                  <td>
+                    <ul>
+                      {repo.messages.map(({ line, level, message }) => (
+                        <li>
+                          <strong>{levelLabel(level)}</strong>
+                          {line !== undefined && (
+                            <>
+                              {" "}
+                              {ymlUrl ? (
+                                <a
+                                  href={`${ymlUrl}#L${line}`}
+                                  target="_blank"
+                                  rel="noopener"
+                                >
+                                  <code>publiccode.yml:{line}</code>
+                                </a>
+                              ) : (
+                                <code>publiccode.yml:{line}</code>
+                              )}
+                            </>
+                          )}
+                          : {message}
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )
+    }
+  </section>
+</Layout>
