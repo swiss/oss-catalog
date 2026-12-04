@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   fetchCrawlLogs,
+  hasInvalidPubliccode,
   invalidRepositories,
   parseCrawlLogs,
   repoKey,
@@ -130,5 +131,30 @@ describe("fetchCrawlLogs", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 500 })));
 
     await expect(fetchCrawlLogs()).rejects.toThrow("HTTP 500");
+  });
+});
+
+describe("hasInvalidPubliccode", () => {
+  it("warns only for a listed software whose latest crawl failed, and ignores a /logs outage", async () => {
+    const softwares = [{ url: "https://github.com/org/broken" }, { url: "https://github.com/org/fine" }];
+    const logs = [
+      log(bad("org/broken", "publiccode.yml:3:1: error: name: required"), "2026-12-03T00:00:00Z"),
+      log(good("org/fine"), "2026-12-03T00:00:00Z"),
+    ];
+    let logsUp = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL) => {
+        if (String(url).includes("/software")) return Response.json({ data: softwares });
+        return logsUp ? Response.json({ data: logs }) : new Response("", { status: 500 });
+      }),
+    );
+
+    // The failure is not cached, so the status page still loads the logs again and fails the build.
+    expect(await hasInvalidPubliccode("https://github.com/org/broken")).toBe(false);
+
+    logsUp = true;
+    expect(await hasInvalidPubliccode("https://github.com/Org/Broken.git")).toBe(true);
+    expect(await hasInvalidPubliccode("https://github.com/org/fine")).toBe(false);
   });
 });

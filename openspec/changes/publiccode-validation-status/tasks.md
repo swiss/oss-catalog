@@ -3,7 +3,7 @@
 ## 1. Log loading and parsing
 
 - [x] 1.1 Add `client/src/lib/publiccodeStatus.ts` with `parseCrawlLogs(logs)`: latest GOOD/BAD/not-found result per lowercased repository name, BAD parser output split into `{ line?, level, message }`, `found at` URL captured (see design "Parsing rules"); verify with `publiccodeStatus.test.ts` using verbatim crawler messages covering: fixed after error, broken after valid, unattached first-crawl BAD, removed after error (not found), multi-line errors with a warning, a non `publiccode.yml:` error line
-- [x] 1.2 Add `getInvalidRepositories()`: paginated `GET /logs?from=<now − 7 days>` (same `API_BASEURL`/`links.next` handling as `software.ts`, memoized per build, throws on HTTP error), matched against `getSoftwares()` for `url` and `softwareId`; verify with a test that mocks `fetch` for two pages and one failing response (build must fail)
+- [x] 1.2 Add `getInvalidRepositories()`: paginated `GET /logs?from=<now − 7 days>` (same `API_BASEURL`/`links.next` handling as `software.ts`, memoized per build, throws on HTTP error), matched against `getSoftwares()` for `url` and `listed`; verify with a test that mocks `fetch` for two pages and one failing response (build must fail)
 
 ## 2. Error page
 

@@ -42,7 +42,7 @@ Covers unattached first-crawl logs and keeps one code path. Walking logs newest 
 First the matching catalog software's `url` (path of the URL, without leading `/` and `.git`, lowercased, equals the name). Else the `[<url>] publiccode.yml found at` line in the same message whose path matches the name. Else no URL. Line links reuse `getPubliccodeYmlUrl()` from `lib/repoUrl.ts` plus `#L<line>`; other hosts get no link.
 
 **Module layout.**
-`client/src/lib/publiccodeStatus.ts` exports `parseCrawlLogs(logs)` (pure, tested) and `getInvalidRepositories()` (fetch + parse + match against `getSoftwares()`), returning `{ name, url?, softwareId?, crawledAt, messages[] }`. The detail page looks up its software by the same name matching.
+`client/src/lib/publiccodeStatus.ts` exports `parseCrawlLogs(logs)` (pure, tested) and `getInvalidRepositories()` (fetch + parse + match against `getSoftwares()`), returning `{ name, key, url?, listed, crawledAt, messages[] }` (the detail page link is built from `hashUrl(url)` when `listed`). The detail page calls `hasInvalidPubliccode(url)`, which matches by the same lowercased repository key.
 
 **Pages and UI.** Route `/<locale>/publiccode-status` (`pages/[locale]/publiccode-status.astro`) plus root redirect `pages/publiccode-status.astro` via `LocaleRedirect`, as `oss-tools` does. Swiss design system components:
 - Page header: the `section bg--secondary-50` / `section__title` header used on the oss-tools page.
@@ -62,6 +62,7 @@ First the matching catalog software's `url` (path of the URL, without leading `/
 - [Crawler runs less often than weekly → invalid repositories drop out of the window] → Window is one constant; raise it if the crawl schedule is longer.
 - [Large log volume slows the build] → Window bounds it to roughly (repositories × crawls per week) messages; acceptable for a 6-hourly build.
 - [Up to 6 hours of delay after a crawl] → Stated on the page; operators can trigger `build.yaml` manually (`workflow_dispatch`) after a fix.
+- [`/logs` fails during the build] → Only the error page fails the build (requirement "Logs unavailable"). The detail-page warning is best-effort: `hasInvalidPubliccode()` treats a failure as "no warning", so a log outage does not block catalogue updates. The failure is not memoized, so the error page still retries and fails.
 - [Errors are public] → They come from the already public API logs; no new data is exposed.
 
 ## Open Questions

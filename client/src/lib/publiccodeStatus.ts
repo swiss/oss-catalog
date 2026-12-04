@@ -123,3 +123,10 @@ export function getInvalidRepositories(): Promise<InvalidRepository[]> {
       throw error;
     }));
 }
+
+/** Detail-page warning: best-effort, a /logs failure must not block the build of the catalogue. */
+export async function hasInvalidPubliccode(softwareUrl: string): Promise<boolean> {
+  const repositories = await getInvalidRepositories().catch(() => []);
+  const key = repoKey(softwareUrl);
+  return repositories.some((repo) => repo.listed && repo.key === key);
+}
