@@ -1,0 +1,33 @@
+publiccodeYmlVersion: "0.4"
+name: Signatur-Validator
+url: https://github.com/example-bit/signature-validator
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - digital-citizenship
+developmentStatus: beta
+softwareType: library
+organisation:
+  uri: https://ld.admin.ch/office/V.1.7
+  name: Bundesamt für Informatik und Telekommunikation
+description:
+  en:
+    shortDescription: Validates qualified electronic signatures.
+    longDescription: >
+      Sample data for local development. Validates qualified electronic signatures. It is published by Bundesamt für Informatik und Telekommunikation
+      and has no real repository behind it.
+    features:
+      - Validates qualified electronic signatures.
+legal:
+  license: Apache-2.0
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en

@@ -1,7 +1,7 @@
 [doc('List all available recipes')]
 default:
     just --list
-    
+
 
 alias sa := start-api
 [doc('Start the API container')]
@@ -70,3 +70,9 @@ alias bf := build-frontend
 build-frontend:
     pnpm install
     pnpm scope:client build
+
+alias sd := seed
+[group('api')]
+[doc('Add sample publishers, software and logs to the API (empty database expected)')]
+seed:
+    PASETO_TOKEN="$(just pt)" node seed/seed.mjs

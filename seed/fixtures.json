@@ -1,0 +1,37 @@
+[
+  {
+    "description": "Bundesamt für Informatik und Telekommunikation (sample)",
+    "codeHosting": [{ "url": "https://github.com/example-bit", "group": true }],
+    "software": ["form-builder", "signature-validator"]
+  },
+  {
+    "description": "Bundesamt für Statistik (sample)",
+    "codeHosting": [{ "url": "https://gitlab.com/example-bfs", "group": true }],
+    "software": ["stat-viewer"]
+  },
+  {
+    "description": "Kanton Basel-Stadt (sample)",
+    "codeHosting": [{ "url": "https://github.com/example-basel-stadt", "group": true }],
+    "software": ["verwaltungs-chatbot", "doc-translator"]
+  },
+  {
+    "description": "Canton de Vaud (sample)",
+    "codeHosting": [{ "url": "https://github.com/example-vd", "group": true }],
+    "software": ["guichet-virtuel"]
+  },
+  {
+    "description": "Stadt Bern (sample)",
+    "codeHosting": [{ "url": "https://github.com/example-stadt-bern", "group": true }],
+    "software": ["abfallkalender"]
+  },
+  {
+    "description": "Stadt Zürich (sample)",
+    "codeHosting": [{ "url": "https://github.com/example-stadt-zuerich", "group": true }],
+    "software": ["maengelmelder"]
+  },
+  {
+    "description": "Ville de Lausanne (sample)",
+    "codeHosting": [{ "url": "https://gitlab.com/example-lausanne", "group": true }],
+    "software": ["reservation-salles"]
+  }
+]

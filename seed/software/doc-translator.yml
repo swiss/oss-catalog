@@ -1,0 +1,33 @@
+publiccodeYmlVersion: "0.4"
+name: Dokument-Übersetzer
+url: https://github.com/example-basel-stadt/doc-translator
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - document-management
+developmentStatus: beta
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/canton/12
+  name: Basel-Stadt
+description:
+  de:
+    shortDescription: Übersetzt Verwaltungsdokumente intern.
+    longDescription: >
+      Sample data for local development. Übersetzt Verwaltungsdokumente intern. It is published by Basel-Stadt
+      and has no real repository behind it.
+    features:
+      - Übersetzt Verwaltungsdokumente intern.
+legal:
+  license: MIT
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de
