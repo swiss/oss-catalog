@@ -70,7 +70,8 @@ function parseOutputLine(text: string): CrawlMessage[] {
   if (!line) return [];
   const match = line.match(PARSER_LINE);
   if (!match) return [{ level: "error", message: line }];
-  return [{ line: Number(match[1]), level: match[2], message: match[3] }];
+  // Line 0 means the error is about the whole file, there is no line to link to.
+  return [{ line: Number(match[1]) || undefined, level: match[2], message: match[3] }];
 }
 
 export function invalidRepositories(

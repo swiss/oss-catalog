@@ -63,6 +63,19 @@ describe("parseCrawlLogs", () => {
     });
   });
 
+  it("drops line 0, which the parser uses for errors about the whole file", () => {
+    const results = parseCrawlLogs([
+      log(
+        bad("org/repo", "publiccode.yml:0:0: error: publiccodeYmlVersion: unsupported version: '0.7.0'"),
+        "2026-12-03T00:00:00Z",
+      ),
+    ]);
+
+    expect(results.get("org/repo")?.messages).toEqual([
+      { line: undefined, level: "error", message: "publiccodeYmlVersion: unsupported version: '0.7.0'" },
+    ]);
+  });
+
   it("handles an unattached first-crawl log without a found-at line", () => {
     const results = parseCrawlLogs([
       log("[group/sub/repo] BAD publiccode.yml: publiccode.yml:1:1: error: bad yaml", "2026-12-03T00:00:00Z"),
