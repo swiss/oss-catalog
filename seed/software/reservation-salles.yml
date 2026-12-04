@@ -1,0 +1,33 @@
+publiccodeYmlVersion: "0.7"
+name: Réservation de salles
+url: https://gitlab.com/example-lausanne/reservation-salles
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - booking-management
+developmentStatus: obsolete
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/municipality/5586
+  name: Lausanne (VD)
+description:
+  fr:
+    shortDescription: Réservation en ligne des salles communales.
+    longDescription: >
+      Sample data for local development. Réservation en ligne des salles communales. It is published by Lausanne (VD)
+      and has no real repository behind it.
+    features:
+      - Réservation en ligne des salles communales.
+legal:
+  license: MIT
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - fr

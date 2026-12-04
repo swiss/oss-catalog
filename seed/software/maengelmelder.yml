@@ -1,0 +1,33 @@
+publiccodeYmlVersion: "0.7"
+name: Mängelmelder
+url: https://github.com/example-stadt-zuerich/maengelmelder
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - issue-tracking
+developmentStatus: stable
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/municipality/261
+  name: Zürich (ZH)
+description:
+  de:
+    shortDescription: Meldet Schäden an der Infrastruktur an die Stadt.
+    longDescription: >
+      Sample data for local development. Meldet Schäden an der Infrastruktur an die Stadt. It is published by Zürich (ZH)
+      and has no real repository behind it.
+    features:
+      - Meldet Schäden an der Infrastruktur an die Stadt.
+legal:
+  license: GPL-3.0-or-later
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de

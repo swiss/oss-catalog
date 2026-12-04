@@ -1,0 +1,34 @@
+publiccodeYmlVersion: "0.7"
+name: Formular-Baukasten
+url: https://github.com/example-bit/form-builder
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - online-community
+  - content-management
+developmentStatus: stable
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/office/V.1.7
+  name: Bundesamt für Informatik und Telekommunikation
+description:
+  de:
+    shortDescription: Erstellt barrierefreie Online-Formulare.
+    longDescription: >
+      Sample data for local development. Erstellt barrierefreie Online-Formulare. It is published by Bundesamt für Informatik und Telekommunikation
+      and has no real repository behind it.
+    features:
+      - Erstellt barrierefreie Online-Formulare.
+legal:
+  license: MIT
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de

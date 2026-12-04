@@ -1,0 +1,33 @@
+publiccodeYmlVersion: "0.7"
+name: Abfallkalender
+url: https://github.com/example-stadt-bern/abfallkalender
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - calendar
+developmentStatus: stable
+softwareType: standalone/mobile
+organisation:
+  uri: https://ld.admin.ch/municipality/351
+  name: Bern (BE)
+description:
+  de:
+    shortDescription: Zeigt die Abfuhrdaten pro Strasse an.
+    longDescription: >
+      Sample data for local development. Zeigt die Abfuhrdaten pro Strasse an. It is published by Bern (BE)
+      and has no real repository behind it.
+    features:
+      - Zeigt die Abfuhrdaten pro Strasse an.
+legal:
+  license: MIT
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de

@@ -1,0 +1,34 @@
+publiccodeYmlVersion: "0.7"
+name: Guichet virtuel
+url: https://github.com/example-vd/guichet-virtuel
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - e-commerce
+  - online-community
+developmentStatus: stable
+softwareType: standalone/web
+organisation:
+  uri: https://ld.admin.ch/canton/22
+  name: Vaud
+description:
+  fr:
+    shortDescription: Portail de prestations en ligne pour la population.
+    longDescription: >
+      Sample data for local development. Portail de prestations en ligne pour la population. It is published by Vaud
+      and has no real repository behind it.
+    features:
+      - Portail de prestations en ligne pour la population.
+legal:
+  license: EUPL-1.2
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - fr

@@ -1,0 +1,34 @@
+publiccodeYmlVersion: "0.7"
+name: Verwaltungs-Chatbot
+url: https://github.com/example-basel-stadt/verwaltungs-chatbot
+softwareVersion: 1.0.0
+releaseDate: "2026-06-01"
+platforms:
+  - web
+categories:
+  - instant-messaging
+  - knowledge-management
+developmentStatus: development
+softwareType: standalone/backend
+organisation:
+  uri: https://ld.admin.ch/canton/12
+  name: Basel-Stadt
+description:
+  de:
+    shortDescription: Beantwortet Fragen zu Verwaltungsleistungen.
+    longDescription: >
+      Sample data for local development. Beantwortet Fragen zu Verwaltungsleistungen. It is published by Basel-Stadt
+      and has no real repository behind it.
+    features:
+      - Beantwortet Fragen zu Verwaltungsleistungen.
+legal:
+  license: MIT
+maintenance:
+  type: internal
+  contacts:
+    - name: Sample Contact
+      email: oss@example.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de

@@ -120,6 +120,19 @@ curl -X POST -H "Authorization: Bearer $PASETO_TOKEN" -H "Content-Type: applicat
 curl -X POST -H "Authorization: Bearer $PASETO_TOKEN" -H "Content-Type: application/json" -d '{"codeHosting": [{"url": "https://github.com/agridata-ch", "group": true}], "description": "agridata-ch"}' http://localhost:3000/v1/publishers
 ```
 
+### Sample data (instead of publishers and crawler)
+
+For local development you can skip adding publishers and running the crawler: this adds sample publishers
+(Confederation, cantons, municipalities), their software and crawler-like logs through the API in a few seconds:
+
+```bash
+./start-api
+just seed
+```
+
+The fixtures are in `seed/` (`fixtures.json` and one `publiccode.yml` per software). Publishers that already exist are
+skipped. The database has no volume, so `just stop-api && just start-api` resets it.
+
 ### Crawler
 
 Run crawler - this will crawl all repositories in the API, checks for publiccode.yml and add them to the database if available and valid.
