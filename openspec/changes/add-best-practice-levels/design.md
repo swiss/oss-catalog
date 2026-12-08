@@ -21,7 +21,7 @@ About 100 repos means one batched GraphQL call and about 100 small Scorecard GET
 *Alternative:* a scan workflow that publishes `scan-results.json`. Revisit with the SBOM follow-up, which needs persisted history anyway.
 
 **2. GitHub GraphQL with aliases, batched in chunks of 50 repos.**
-Per repo: `isArchived`, `defaultBranchRef.target.committedDate`, `contributingGuidelines { body }` (non-null when present), `isSecurityPolicyEnabled`. GitHub resolves the usual file locations (`/`, `.github/`, `docs/`) itself, so we don't probe file paths. Uses `GITHUB_TOKEN` from the build env. Without a token, or on any error, the affected criteria are not evaluated. A missing repo alias (renamed or deleted repo) also counts as not evaluated.
+Per repo: `isArchived`, `defaultBranchRef.target.committedDate`, `contributingGuidelines { url }` (non-null when present), `isSecurityPolicyEnabled`, and the file names in the repo root and in `.github/` (to find `dependabot.yml` or a Renovate config). Most small repos are not in the Scorecard dataset, so dependency updates are detected here too; the criterion passes if either source finds a tool. GitHub resolves the usual file locations (`/`, `.github/`, `docs/`) itself, so we don't probe file paths. Uses `GITHUB_TOKEN` from the build env. Without a token, or on any error, the affected criteria are not evaluated. A missing repo alias (renamed or deleted repo) also counts as not evaluated.
 *Alternative:* REST with about 4 calls per repo. Rejected: more calls and rate limits.
 
 **3. Scorecard via `GET https://api.securityscorecards.dev/projects/github.com/{owner}/{repo}`.**

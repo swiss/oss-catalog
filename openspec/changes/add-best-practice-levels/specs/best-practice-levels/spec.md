@@ -8,9 +8,9 @@ Rates every catalog software against a transparent list of open source best-prac
 
 ### Requirement: Criteria per level
 The system SHALL evaluate each software against these criteria, grouped by level:
-- **Documented**: description in at least two of de/fr/it/en; at least one screenshot; a maintenance contact or contractor; a CONTRIBUTING file in the repository.
-- **Maintained**: maintenance type is not `none`; repository not archived; a commit within the last 6 months; a security policy in the repository.
-- **Secure practices**: OpenSSF Scorecard score of at least 7.0; Scorecard detects a dependency update tool.
+- **Documented**: description in two of de/fr/it/en; a screenshot; a maintenance contact or contractor; a CONTRIBUTING file.
+- **Maintained**: maintenance type not `none`; repo not archived; a commit in the last 6 months; a security policy.
+- **Secure practices**: OpenSSF Scorecard score of at least 7.0; a Dependabot or Renovate config in the repo, or Scorecard detects a dependency update tool.
 
 #### Scenario: Multilingual description passes
 - **WHEN** a software's publiccode.yml has descriptions in `de` and `fr`

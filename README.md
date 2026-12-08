@@ -184,11 +184,7 @@ The dev server loads the data once, restart it to see newer crawler results.
 
 Each software gets a level (Listed, Documented, Maintained, Secure practices) computed at build time from its publiccode.yml, the GitHub GraphQL API and the [OpenSSF Scorecard](https://securityscorecards.dev) API. The criteria are defined in `client/src/lib/bestPractices.ts`. Criteria that cannot be checked (GitLab repos, API errors) count as "not evaluated" and never block a level. Each software also gets a README badge at `/badges/<id>.svg`.
 
-The GitHub criteria need a token. Without one they show as "not evaluated":
-
-```bash
-GITHUB_TOKEN=<token with public read access> pnpm scope:client dev
-```
+The GitHub criteria need a token, otherwise they show as "not evaluated". The client reads the same `GITHUB_TOKEN` from `.env` as the crawler (see [Preparation](#preparation)).
 
 ### Embedded publiccode Editor
 
