@@ -1,6 +1,7 @@
 import { type CatalogSoftware, getDescription } from "@/lib/software";
 import { RepositoryPlatformLogo } from "./RepositoryPlatformLogo.tsx";
 import { safeHref } from "@/lib/repoUrl";
+import { LEVEL_BADGE_CLASS } from "@/lib/bestPractices";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import { getCantonFlag } from "@/utils/cantonFlags";
 import schweizFlag from "@/images/Wappen-Schweiz.svg";
@@ -57,6 +58,15 @@ export function SoftwareCard({
                 </span>
               )}
             </p>
+            {software.level && software.level !== "listed" && (
+              <span
+                className={`badge badge--sm ${LEVEL_BADGE_CLASS[software.level]} ml-auto`}
+                title={t("bestPractices.title")}
+              >
+                <span className="sr-only">{t("bestPractices.title")}: </span>
+                {t(`bestPractices.level.${software.level}`)}
+              </span>
+            )}
           </div>
           <div>
             <h2 className="card__title">{software.publiccode.name}</h2>
