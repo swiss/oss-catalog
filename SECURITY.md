@@ -1,7 +1,8 @@
 # Reporting a Vulnerability
 
 If you discover a security vulnerability, please report it privately
-using the **Security** tab of this GitHub repository.
+using the **Security** tab of this GitHub repository:
+<https://github.com/swiss/oss-catalog/security/advisories/new>
 
 Please include a description of the vulnerability and, if possible,
 steps to reproduce it.

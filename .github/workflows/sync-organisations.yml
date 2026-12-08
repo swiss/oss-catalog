@@ -5,8 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: sync-organisations
@@ -23,11 +22,14 @@ jobs:
   sync:
     name: Sync organisations.json
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download organisations.json
         run: |
@@ -52,7 +54,7 @@ jobs:
           fi
 
       # PRs opened with GITHUB_TOKEN do not trigger build.yaml, so test here.
-      - uses: pnpm/setup@v3
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         if: steps.diff.outputs.changed == 'true'
         with:
           install: false
