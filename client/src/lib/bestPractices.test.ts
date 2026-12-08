@@ -26,6 +26,7 @@ const github: GithubData = {
   lastCommit: "2026-11-01T00:00:00Z",
   hasContributing: true,
   hasSecurityPolicy: true,
+  hasDependencyBot: false,
 };
 const scorecard: ScorecardData = {
   score: 7.5,
@@ -71,9 +72,21 @@ describe("evaluate", () => {
   });
 
   it("treats inconclusive Scorecard checks (-1) as not evaluated", () => {
-    const e = evaluate(documented, github, { ...scorecard, dependencyUpdateTool: -1 }, now);
+    const e = evaluate(documented, undefined, { ...scorecard, dependencyUpdateTool: -1 }, now);
     expect(status(e, "dependencyUpdateTool")).toBe("notEvaluated");
     expect(e.level).toBe("secure");
+  });
+
+  it("passes dependency updates from a bot config without Scorecard", () => {
+    const e = evaluate(documented, { ...github, hasDependencyBot: true }, undefined, now);
+    expect(status(e, "dependencyUpdateTool")).toBe("passed");
+    expect(e.level).toBe("secure");
+  });
+
+  it("marks dependency updates missing when GitHub finds no bot and Scorecard has no data", () => {
+    const e = evaluate(documented, github, undefined, now);
+    expect(status(e, "dependencyUpdateTool")).toBe("missing");
+    expect(e.level).toBe("maintained");
   });
 
   it("stops at a gap in a lower level", () => {
@@ -115,6 +128,8 @@ describe("fetchGithubData", () => {
           isSecurityPolicyEnabled: true,
           contributingGuidelines: null,
           defaultBranchRef: { target: { committedDate: "2026-11-01T00:00:00Z" } },
+          root: { entries: [{ name: "README.md" }] },
+          dotGithub: { entries: [{ name: "workflows" }, { name: "dependabot.yml" }] },
         },
         r1: null,
       },
@@ -125,6 +140,7 @@ describe("fetchGithubData", () => {
       lastCommit: "2026-11-01T00:00:00Z",
       hasContributing: false,
       hasSecurityPolicy: true,
+      hasDependencyBot: true,
     });
     expect(result.has("swiss/gone")).toBe(false);
   });

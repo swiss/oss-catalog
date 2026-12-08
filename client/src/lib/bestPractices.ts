@@ -11,6 +11,7 @@ export type GithubData = {
   lastCommit?: string;
   hasContributing: boolean;
   hasSecurityPolicy: boolean;
+  hasDependencyBot: boolean;
 };
 
 /** Only these Scorecard values are kept: the vulnerabilities check is never read (no exposure data). */
@@ -119,7 +120,7 @@ const CRITERIA: {
     id: "notArchived",
     level: "maintained",
     guideUrl:
-      "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories",
+      "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories#unarchiving-a-repository",
     check: ({ github }) => github && !github.isArchived,
   },
   {
@@ -149,8 +150,15 @@ const CRITERIA: {
     id: "dependencyUpdateTool",
     level: "secure",
     guideUrl: `${SCORECARD_CHECKS}#dependency-update-tool`,
-    check: ({ scorecard }) =>
-      checkScore(scorecard?.dependencyUpdateTool, (s) => s === 10),
+    // A Dependabot/Renovate config file on GitHub, or Scorecard's check, is enough.
+    check: ({ github, scorecard }) => {
+      const fromScorecard = checkScore(
+        scorecard?.dependencyUpdateTool,
+        (s) => s === 10,
+      );
+      if (github?.hasDependencyBot || fromScorecard) return true;
+      return github ? false : fromScorecard;
+    },
   },
   {
     id: "bestPracticesBadge",
@@ -232,6 +240,8 @@ export async function fetchGithubData(
           isArchived isSecurityPolicyEnabled
           contributingGuidelines { url }
           defaultBranchRef { target { ... on Commit { committedDate } } }
+          root: object(expression: "HEAD:") { ... on Tree { entries { name } } }
+          dotGithub: object(expression: "HEAD:.github") { ... on Tree { entries { name } } }
         }`,
       )
       .join("\n");
@@ -265,6 +275,7 @@ export async function fetchGithubData(
           lastCommit: r.defaultBranchRef?.target?.committedDate,
           hasContributing: !!r.contributingGuidelines,
           hasSecurityPolicy: !!r.isSecurityPolicyEnabled,
+          hasDependencyBot: hasDependencyBot(r.root, r.dotGithub),
         });
       });
     } catch {
@@ -272,6 +283,19 @@ export async function fetchGithubData(
     }
   }
   return result;
+}
+
+type TreeEntries = { entries?: { name: string }[] } | null | undefined;
+
+// Config file names from the Dependabot and Renovate docs.
+const ROOT_BOT_FILES = /^(renovate\.json5?|\.renovaterc(\.json5?)?)$/;
+const DOT_GITHUB_BOT_FILES = /^(dependabot\.ya?ml|renovate\.json5?)$/;
+
+function hasDependencyBot(root: TreeEntries, dotGithub: TreeEntries): boolean {
+  return (
+    !!root?.entries?.some((e) => ROOT_BOT_FILES.test(e.name)) ||
+    !!dotGithub?.entries?.some((e) => DOT_GITHUB_BOT_FILES.test(e.name))
+  );
 }
 
 export async function fetchScorecard(
@@ -329,7 +353,8 @@ async function computeBestPractices(): Promise<Map<string, Evaluation>> {
   }
   const repos = [...githubRepos.values()];
   const [github, scorecards] = await Promise.all([
-    fetchGithubData(repos, import.meta.env.GITHUB_TOKEN),
+    // process.env, not import.meta.env: Vite only exposes vars from client/.env files
+    fetchGithubData(repos, process.env.GITHUB_TOKEN),
     fetchScorecards(repos),
   ]);
 
