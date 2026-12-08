@@ -145,9 +145,12 @@ describe("fetchGithubData", () => {
     expect(result.has("swiss/gone")).toBe(false);
   });
 
-  it("returns nothing on HTTP errors", async () => {
+  it("returns nothing and warns on HTTP errors", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 502 })));
     expect((await fetchGithubData(repos, "token")).size).toBe(0);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 502"));
+    warn.mockRestore();
   });
 });
 
