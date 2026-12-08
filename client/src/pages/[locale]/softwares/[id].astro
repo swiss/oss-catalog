@@ -10,6 +10,7 @@ import { hashUrl } from "@/utils/hash";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
+import { getBestPractices } from "@/lib/bestPractices";
 
 export async function getStaticPaths() {
   const softwares = await getSoftwares();
@@ -41,6 +42,11 @@ const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
 const softwareName = software.publiccode.name;
+const evaluation = (await getBestPractices()).get(software.url);
+const bestPracticesUrl = getRelativeLocaleUrl(
+  lang,
+  `softwares/${hashUrl(software.url)}/best-practices`,
+);
 ---
 
 <style></style>
@@ -77,32 +83,41 @@ const softwareName = software.publiccode.name;
         </a>
       </Notification>
     )}
-    <h1 class="h2">{t("software.title")}</h1>
+    <div>
+      <h1 class="h2">{softwareName}</h1>
+      {evaluation && (
+        <div class="flex flex-wrap items-center gap-x-4">
+          <a href={bestPracticesUrl}>
+            <img
+              src={`/badges/${hashUrl(software.url)}.svg`}
+              alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
+            />
+          </a>
+          <a href={bestPracticesUrl}>
+            {t("bestPractices.learnMore")}
+            <span class="sr-only">: {t("bestPractices.title")}</span>
+          </a>
+        </div>
+      )}
+    </div>
     <SoftwareDetail software={software} />
   </div>
 </Layout>
 
 <script>
   // Going back through the history preserves the filters the user had set on
-  // the catalog. Only do so when we actually came from this site and the
-  // language has not changed, otherwise fall back to the plain catalog link
-  // in the href.
-  const backLink = document.getElementById("back-to-catalog");
-  const cameFromThisSite =
+  // the catalog. Only do so when we actually came from the catalog page,
+  // otherwise fall back to the plain catalog link in the href.
+  const backLink = document.getElementById("back-to-catalog") as HTMLAnchorElement | null;
+  const trimSlash = (path: string) => path.replace(/\/$/, "");
+  const cameFromCatalog =
+    backLink !== null &&
     document.referrer !== "" &&
-    new URL(document.referrer).origin === location.origin;
+    new URL(document.referrer).origin === location.origin &&
+    trimSlash(new URL(document.referrer).pathname) ===
+      trimSlash(new URL(backLink.href).pathname);
 
-  const currentLocale = location.pathname.split("/")[1];
-  const referrerLocale = cameFromThisSite
-    ? new URL(document.referrer).pathname.split("/")[1]
-    : currentLocale;
-
-  if (
-    backLink &&
-    cameFromThisSite &&
-    history.length > 1 &&
-    currentLocale === referrerLocale
-  ) {
+  if (backLink && cameFromCatalog && history.length > 1) {
     backLink.addEventListener("click", (event) => {
       event.preventDefault();
       history.back();

@@ -1,0 +1,125 @@
+---
+import { type Lang, useTranslations } from "../i18n/utils";
+import {
+  LEVELS,
+  type Evaluation,
+  nextLevel,
+  renderBadge,
+} from "../lib/bestPractices";
+
+interface Props {
+  evaluation: Evaluation;
+  badgeUrl: URL;
+}
+
+const { evaluation, badgeUrl } = Astro.props;
+const t = useTranslations(Astro.currentLocale as Lang);
+
+const upcoming = nextLevel(evaluation);
+// The README badge links back to this page
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const badgeSnippet = `[![Swiss OSS Catalog](${badgeUrl})](${pageUrl})`;
+// Design-system icon app/assets/icons/CheckmarkBold.svg
+const CHECKMARK_BOLD =
+  "M10.1781 18.0825L10.5317 18.4359L10.8852 18.0825L20.7982 8.17046L21.1518 7.81691L20.7982 7.46334L20.2672 6.93234L19.9136 6.57876L19.5601 6.93235L10.5317 15.9617L6.50325 11.9324L6.14969 11.5787L5.7961 11.9323L5.2651 12.4633L4.91151 12.8169L5.26513 13.1705L10.1781 18.0825Z";
+// Design-system icons (app/assets/icons/Checkmark.svg, Duplicate.svg)
+const ICON_PATH = {
+  copy: "m16.95361 6.79505v-2.72266h-7.8833v.05811l-3.38983 4.66455h-.0506v9.13867h2.19141v2.72266h11.32371v-13.86133zm-.75-1.97266v1.97266h-4.94189v.05859l-1.44141 1.98336v-4.01461zm-4.94189 3.30615v3.38916h-2.463zm-2.19141-2.72216v3.38867h-2.46295zm-2.69043 11.77734v-7.63867h2.92585l-1.43348 1.97265h-.051v5.666zm12.01512 2.72266h-9.82371v-7.63868h3.44043v-4.72265h6.38328z",
+  passed: "m9.772 17.729-4.913-4.912.531-.531 4.382 4.383 9.382-9.383.531.531z",
+};
+---
+
+<div class="vertical-spacing">
+  {upcoming && upcoming.missing > 0 && (
+    <div class="notification notification--info">
+      <div class="notification__content">
+        <p>
+          {t("bestPractices.nextLevel", {
+            count: upcoming.missing,
+            level: t(`bestPractices.level.${upcoming.level}`),
+          })}
+        </p>
+      </div>
+    </div>
+  )}
+  {[...LEVELS, "bonus" as const].map((level) => (
+    <div class="info-block border-t">
+      <h2 class="info-block__title">
+        {level === "bonus" ? (
+          t("bestPractices.level.bonus")
+        ) : (
+          <Fragment set:html={renderBadge(level)} />
+        )}
+      </h2>
+      <ul class="border border-border rounded-md min-w-0">
+        {evaluation.criteria
+          .filter((c) => c.level === level)
+          .map((c) => (
+            <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 border-t border-border first:border-t-0">
+              <span class="flex w-5 shrink-0 justify-center" aria-hidden="true">
+                {c.status === "passed" ? (
+                  <svg viewBox="0 0 25 24" class="h-5 w-5 text-green-700">
+                    <path d={CHECKMARK_BOLD} fill="currentColor" stroke="currentColor" />
+                  </svg>
+                ) : c.status === "missing" ? (
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-600" />
+                ) : (
+                  <span class="h-2.5 w-2.5 rounded-full border-2 border-gray-400" />
+                )}
+              </span>
+              <span class="flex-1">
+                {t(`bestPractices.criterion.${c.id}` as never)}
+                <span class={c.status === "notEvaluated" ? "text-sm text-gray-600" : "sr-only"}>
+                  {" "}({t(`bestPractices.status.${c.status}`)})
+                </span>
+              </span>
+              {c.status !== "passed" && (
+                <a href={c.guideUrl} target="_blank" rel="noreferrer" class="text-sm">
+                  {t("bestPractices.howToFix")}
+                </a>
+              )}
+            </li>
+          ))}
+      </ul>
+    </div>
+  ))}
+  <div class="info-block border-t">
+    <h2 class="info-block__title">{t("bestPractices.badge")}</h2>
+    <div class="vertical-spacing min-w-0">
+      <div class="relative">
+        <pre class="whitespace-pre-wrap break-all pr-12"><code>{badgeSnippet}</code></pre>
+        <button
+          type="button"
+          class="btn btn--bare btn--sm btn--icon-only absolute top-0 right-0"
+          title={t("bestPractices.copy")}
+          data-copy={badgeSnippet}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon icon--base icon--Duplicate btn__icon" data-icon="copy">
+            <path d={ICON_PATH.copy} />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon icon--base icon--Checkmark btn__icon hidden" data-icon="copied">
+            <path d={ICON_PATH.passed} />
+          </svg>
+          <span class="btn__text" aria-live="polite" data-copied={t("bestPractices.copied")}>{t("bestPractices.copy")}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("button[data-copy]").forEach((button) => {
+    const label = button.querySelector<HTMLElement>(".btn__text")!;
+    const icons = button.querySelectorAll("[data-icon]");
+    const original = label.textContent;
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      label.textContent = label.dataset.copied ?? "";
+      icons.forEach((icon) => icon.classList.toggle("hidden"));
+      setTimeout(() => {
+        label.textContent = original;
+        icons.forEach((icon) => icon.classList.toggle("hidden"));
+      }, 2000);
+    });
+  });
+</script>
