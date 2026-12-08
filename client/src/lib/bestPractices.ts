@@ -265,10 +265,21 @@ export async function fetchGithubData(
         }),
         signal: AbortSignal.timeout(15_000),
       });
-      if (!response.ok) continue;
-      const { data } = await response.json();
+      if (!response.ok) {
+        console.warn(
+          `GitHub API: HTTP ${response.status}, ${chunk.length} repos not evaluated`,
+        );
+        continue;
+      }
+      const { data, errors } = await response.json();
+      if (!data) {
+        console.warn(
+          `GitHub API: ${JSON.stringify(errors)}, ${chunk.length} repos not evaluated`,
+        );
+        continue;
+      }
       chunk.forEach((repo, i) => {
-        const r = data?.[`r${i}`];
+        const r = data[`r${i}`];
         if (!r) return;
         result.set(repoKey(repo), {
           isArchived: !!r.isArchived,
@@ -278,8 +289,8 @@ export async function fetchGithubData(
           hasDependencyBot: hasDependencyBot(r.root, r.dotGithub),
         });
       });
-    } catch {
-      // Network error or timeout: this chunk stays not evaluated.
+    } catch (error) {
+      console.warn(`GitHub API: ${error}, ${chunk.length} repos not evaluated`);
     }
   }
   return result;
