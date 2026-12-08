@@ -12,13 +12,6 @@ import { SELECTIONS } from "../stores/filters";
 import { resolveMediaUrl, getVideoEmbed } from "../lib/publiccodeMedia";
 import { getPubliccodeYmlUrl, safeHref } from "../lib/repoUrl";
 import {
-  LEVELS,
-  LEVEL_BADGE_CLASS,
-  getBestPractices,
-  nextLevel,
-} from "../lib/bestPractices";
-import { hashUrl } from "../utils/hash";
-import {
   type Dependency,
   type FundingSource,
   type Software,
@@ -33,17 +26,6 @@ const { software } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 
-const evaluation = (await getBestPractices()).get(software.url);
-const upcoming = evaluation && nextLevel(evaluation);
-const badgeUrl = new URL(`/badges/${hashUrl(software.url)}.svg`, Astro.site);
-const detailUrl = new URL(Astro.url.pathname, Astro.site);
-const badgeSnippet = `[![Swiss OSS Catalog](${badgeUrl})](${detailUrl})`;
-// Design-system icons (app/assets/icons/Checkmark.svg, Cancel.svg)
-const ICON_PATH = {
-  passed: "m9.772 17.729-4.913-4.912.531-.531 4.382 4.383 9.382-9.383.531.531z",
-  missing:
-    "m17.153 7.066-4.8 4.801-4.779-4.779-.53.531 4.779 4.778-4.757 4.756.531.531 4.756-4.757 4.778 4.779.531-.53-4.779-4.779 4.801-4.8z",
-};
 const description = getDescription(software.publiccode, lang);
 
 const longDescriptionHtml = description?.longDescription
@@ -127,12 +109,6 @@ const formatDependency = (dep: Dependency): string => {
       </div>
     </div>
   )}
-  <div class="info-block border-t">
-    <h2 class="info-block__title">{t("softwaredetail.name")}</h2>
-    <div>
-      <span>{software.publiccode?.name}</span>
-    </div>
-  </div>
   {description?.localisedName && (
     <div class="info-block border-t">
       <h2 class="info-block__title">{t("softwaredetail.localisedName")}</h2>
@@ -589,71 +565,4 @@ const formatDependency = (dep: Dependency): string => {
     <h2 class="info-block__title">{t("softwaredetail.publiccodeVersion")}</h2>
     <div>{software.publiccode?.publiccodeYmlVersion}</div>
   </div>
-  {
-    evaluation && (
-      <div class="info-block border-t">
-        <h2 class="info-block__title">{t("bestPractices.title")}</h2>
-        <div class="vertical-spacing">
-          <p>
-            <span class={`badge badge--sm ${LEVEL_BADGE_CLASS[evaluation.level]}`}>
-              {t(`bestPractices.level.${evaluation.level}`)}
-            </span>
-          </p>
-          {upcoming && upcoming.missing > 0 && (
-            <div class="notification notification--info">
-              <div class="notification__content">
-                <p>
-                  {t("bestPractices.nextLevel", {
-                    count: upcoming.missing,
-                    level: t(`bestPractices.level.${upcoming.level}`),
-                  })}
-                </p>
-              </div>
-            </div>
-          )}
-          {[...LEVELS, "bonus" as const].map((level) => (
-            <div>
-              <h3 class="h5">{t(`bestPractices.level.${level}`)}</h3>
-              <ul>
-                {evaluation.criteria
-                  .filter((c) => c.level === level)
-                  .map((c) => (
-                    <li class="flex items-start gap-2">
-                      {c.status === "notEvaluated" ? (
-                        <span class="icon icon--base" aria-hidden="true" />
-                      ) : (
-                        <svg
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                          class={`icon icon--base icon--${c.status === "passed" ? "Checkmark" : "Cancel"}`}
-                        >
-                          <path d={ICON_PATH[c.status]} />
-                        </svg>
-                      )}
-                      <span>
-                        {t(`bestPractices.criterion.${c.id}` as never)}
-                        {" "}({t(`bestPractices.status.${c.status}`)})
-                        {c.status !== "passed" && (
-                          <>
-                            {" – "}
-                            <a href={c.guideUrl} target="_blank" rel="noreferrer">
-                              {t("bestPractices.howToFix")}
-                            </a>
-                          </>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          ))}
-          <div>
-            <h3 class="h5">{t("bestPractices.badge")}</h3>
-            <p><img src={badgeUrl.pathname} alt={`Swiss OSS Catalog: ${t(`bestPractices.level.${evaluation.level}`)}`} /></p>
-            <pre><code>{badgeSnippet}</code></pre>
-          </div>
-        </div>
-      </div>
-    )
-  }
 </div>
