@@ -50,11 +50,15 @@ Every catalog software SHALL have at least the level Listed. A software SHALL re
 - **THEN** its level is Listed
 
 ### Requirement: Level on software card
-Each software card in the catalog SHALL show the software's level as a badge with a localized level name.
+Each software card in the catalog SHALL show the software's level as a badge with a localized level name, unless the level is Listed. Cards of software at level Listed SHALL show no level badge.
 
 #### Scenario: Card shows level
-- **WHEN** a user views the catalog in French
-- **THEN** each card shows its level name in French
+- **WHEN** a user views the catalog in French and a software is at level Documented
+- **THEN** its card shows the level name in French
+
+#### Scenario: Listed is hidden on card
+- **WHEN** a software is at level Listed
+- **THEN** its card shows no level badge, while its README badge still shows "Listed"
 
 ### Requirement: Checklist on detail page
 The detail page SHALL list every criterion with its status (passed, missing, not evaluated), grouped by level, and every missing criterion SHALL link to guidance on how to fix it. Texts SHALL be localized in de/fr/it/en.

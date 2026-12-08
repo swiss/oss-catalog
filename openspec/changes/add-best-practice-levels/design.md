@@ -40,10 +40,10 @@ The full criteria list is used only on the detail page, so island props stay sma
 Targets are stable external docs: publiccode.yml docs, GitHub docs for SECURITY.md and CONTRIBUTING, Scorecard check docs, and the Scorecard GitHub Action. Link texts are localized via `client/src/i18n`.
 
 **UI components (Swiss design system):**
-- Level on card and detail page: **Badge** (`badge badge--sm` with a colour modifier per level, e.g. `badge--gray` Listed, `badge--blue` Documented, `badge--indigo` Maintained, `badge--green` Secure practices). The same pattern is already used in `OrganisationTypeFilter.tsx`.
-- Criteria checklist grouped by level: **Accordion** (`accordion`, `accordion__item`, `accordion__button`, `accordion__drawer`). One item per level, and the next level to reach is open by default.
-- Status per criterion: design-system **icons** (checkmark / cross / minus) next to the text. Copy the exact icon markup from the design-system source during implementation.
-- "Next level" hint: **Notification banner** (info variant) above the checklist.
+- Level on card and detail page: **Badge** (`badge badge--sm` with a colour modifier per level, e.g. `badge--gray` Listed, `badge--blue` Documented, `badge--indigo` Maintained, `badge--green` Secure practices). The same pattern is already used in `OrganisationTypeFilter.tsx`. Cards omit the badge for Listed: every entry has that level, so on a card it adds no information.
+- Criteria checklist grouped by level: one `h3` plus a plain list per level, without an Accordion. The Accordion needs the design system's JS toggle script, which isn't bundled. A flat list is short enough here.
+- Status per criterion: design-system **icons** `Checkmark` (passed) and `Cancel` (missing), with path data copied from `app/assets/icons/`. Not evaluated gets an empty icon slot, and the status is also written as text.
+- "Next level" hint: **Notification** (`notification notification--info`, no close button) above the checklist.
 - Badge snippet: plain `<pre><code>` inside the detail section. The design system has no code-snippet component; check its source before implementing.
 
 ## Risks / Trade-offs
