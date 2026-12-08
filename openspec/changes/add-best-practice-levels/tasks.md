@@ -13,7 +13,7 @@
 ## 3. UI
 
 - [ ] 3.1 Add i18n keys in `locales.{de,fr,it,en}.json` for level names, criterion texts, statuses, the next-level hint, guidance link text and the badge snippet heading. Verify the existing i18n tests and typecheck (`pnpm scope:client typecheck`) pass.
-- [ ] 3.2 Add `level` to `CatalogSoftware` in the catalog page mapping (`client/src/pages/[locale]/index.astro`) and render it in `SoftwareCard.tsx` as a design-system Badge. Verify in `pnpm scope:client dev` that cards show localized level names.
+- [ ] 3.2 Add `level` to `CatalogSoftware` in the catalog page mapping (`client/src/pages/[locale]/index.astro`) and render it in `SoftwareCard.tsx` as a design-system Badge, but render nothing for level Listed. Verify in `pnpm scope:client dev` that cards show localized level names and Listed entries show no badge.
 - [ ] 3.3 Add a best-practices section to `SoftwareDetail.astro`: level Badge, info Notification banner with the next-level hint, Accordion per level listing criteria with status icons and guidance links for missing ones (markup copied from the design-system source). Verify a detail page in dev shows all three statuses and links.
 
 ## 4. README badge

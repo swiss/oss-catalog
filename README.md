@@ -180,6 +180,16 @@ API_BASEURL=https://oss-catalog-api.ocp.cloudscale.puzzle.ch/v1 pnpm scope:clien
 
 The dev server loads the data once, restart it to see newer crawler results.
 
+#### Best-practice levels
+
+Each software gets a level (Listed, Documented, Maintained, Secure practices) computed at build time from its publiccode.yml, the GitHub GraphQL API and the [OpenSSF Scorecard](https://securityscorecards.dev) API. The criteria are defined in `client/src/lib/bestPractices.ts`. Criteria that cannot be checked (GitLab repos, API errors) count as "not evaluated" and never block a level. Each software also gets a README badge at `/badges/<id>.svg`.
+
+The GitHub criteria need a token. Without one they show as "not evaluated":
+
+```bash
+GITHUB_TOKEN=<token with public read access> pnpm scope:client dev
+```
+
 ### Embedded publiccode Editor
 
 The page `/<locale>/editor` loads the [publiccode editor](https://github.com/swiss/publiccode-editor) from `PUBLIC_EDITOR_URL` (default: https://swiss.github.io/publiccode-editor).
