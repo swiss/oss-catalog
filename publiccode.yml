@@ -1,4 +1,4 @@
-publiccodeYmlVersion: 0.5.0
+publiccodeYmlVersion: "0.7"
 name: Open Source Software Catalogue
 url: https://github.com/swiss/oss-catalog
 landingURL: https://www.opensource.admin.ch
@@ -22,15 +22,52 @@ description:
     shortDescription: Open Source Software Catalogue based on the Public Code standard.
     longDescription:
       The **Open Source Software Catalogue** provides an overview of
-      free and open-source software developed by or for the Swiss Confederation.
+      free and open-source software developed by or for the Swiss Confederation,
+      the cantons and the municipalities.
       It is based on the [publiccode.yml](https://yml.publiccode.tools/)
       standard, which describes software in a machine-readable way, making it
       discoverable and understandable for both developers and non-technical
       users.
     features:
-      - find open source project developed by federal authorities
+      - find open source projects developed by federal, cantonal and municipal authorities
     screenshots:
       - https://raw.githubusercontent.com/swiss/oss-catalog/refs/heads/main/doc/screenshot.png
+  de:
+    shortDescription: Katalog für Open-Source-Software auf Basis des Public-Code-Standards.
+    longDescription:
+      Der **Open-Source-Software-Katalog** bietet eine Übersicht über
+      freie und quelloffene Software, die von oder für die Schweizerische
+      Eidgenossenschaft, die Kantone und die Gemeinden entwickelt wurde. Er basiert auf dem
+      [publiccode.yml](https://yml.publiccode.tools/)-Standard, der Software
+      maschinenlesbar beschreibt und sie so für Entwicklerinnen und Entwickler
+      wie auch für technisch weniger versierte Personen auffindbar und
+      verständlich macht.
+    features:
+      - Open-Source-Projekte von Bundes-, Kantons- und Gemeindebehörden finden
+  fr:
+    shortDescription: Catalogue de logiciels open source basé sur le standard Public Code.
+    longDescription:
+      Le **catalogue de logiciels open source** offre une vue d'ensemble
+      des logiciels libres et open source développés par ou pour la
+      Confédération suisse, les cantons et les communes. Il repose sur le standard
+      [publiccode.yml](https://yml.publiccode.tools/), qui décrit les
+      logiciels de manière lisible par une machine et les rend ainsi
+      trouvables et compréhensibles, tant pour les développeurs que pour les
+      utilisateurs non techniques.
+    features:
+      - trouver des projets open source développés par les autorités fédérales, cantonales et communales
+  it:
+    shortDescription: Catalogo di software open source basato sullo standard Public Code.
+    longDescription:
+      Il **catalogo di software open source** offre una panoramica dei
+      software liberi e open source sviluppati dalla o per la Confederazione
+      Svizzera, i cantoni e i comuni. Si basa sullo standard
+      [publiccode.yml](https://yml.publiccode.tools/), che descrive il
+      software in modo leggibile dalle macchine, rendendolo reperibile e
+      comprensibile sia per gli sviluppatori sia per gli utenti senza
+      conoscenze tecniche.
+    features:
+      - trovare progetti open source sviluppati dalle autorità federali, cantonali e comunali
 legal:
   license: AGPL-3.0-or-later
 maintenance:

@@ -1,5 +1,7 @@
 # Open Source Software Catalog
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/swiss/oss-catalog/badge)](https://scorecard.dev/viewer/?uri=github.com/swiss/oss-catalog)
+
 The Open Source Software Catalogue provides an overview of free and open-source software developed by or for the Swiss Confederation.
 It is based on the [Public Code](https://github.com/publiccodeyml) standard, which describes software in a machine-readable way, making it discoverable and understandable for both developers and non-technical users.
 
