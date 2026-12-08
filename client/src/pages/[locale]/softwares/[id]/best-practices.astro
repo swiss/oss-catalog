@@ -15,11 +15,9 @@ export async function getStaticPaths() {
   const bestPractices = await getBestPractices();
 
   return softwares.flatMap((software) => {
-    const evaluation = bestPractices.get(software.url);
-    if (!evaluation) return [];
-    const name = (
-      load(software.publiccodeYml as unknown as string) as PubliccodeYml
-    ).name;
+    // Every software has an evaluation: both come from getSoftwares()
+    const evaluation = bestPractices.get(software.url)!;
+    const name = (load(software.publiccodeYml) as PubliccodeYml).name;
     return Object.keys(locales).map((locale) => ({
       params: { locale, id: hashUrl(software.url) },
       props: { name, url: software.url, evaluation },

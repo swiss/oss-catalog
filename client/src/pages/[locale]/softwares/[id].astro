@@ -42,7 +42,7 @@ const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
 const softwareName = software.publiccode.name;
-const evaluation = (await getBestPractices()).get(software.url);
+const evaluation = (await getBestPractices()).get(software.url)!;
 const bestPracticesUrl = getRelativeLocaleUrl(
   lang,
   `softwares/${hashUrl(software.url)}/best-practices`,
@@ -85,20 +85,18 @@ const bestPracticesUrl = getRelativeLocaleUrl(
     )}
     <div>
       <h1 class="h2">{softwareName}</h1>
-      {evaluation && (
-        <div class="flex flex-wrap items-center gap-x-4">
-          <a href={bestPracticesUrl}>
-            <img
-              src={`/badges/${hashUrl(software.url)}.svg`}
-              alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
-            />
-          </a>
-          <a href={bestPracticesUrl}>
-            {t("bestPractices.learnMore")}
-            <span class="sr-only">: {t("bestPractices.title")}</span>
-          </a>
-        </div>
-      )}
+      <div class="flex flex-wrap items-center gap-x-4">
+        <a href={bestPracticesUrl}>
+          <img
+            src={`/badges/${hashUrl(software.url)}.svg`}
+            alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
+          />
+        </a>
+        <a href={bestPracticesUrl}>
+          {t("bestPractices.learnMore")}
+          <span class="sr-only">: {t("bestPractices.title")}</span>
+        </a>
+      </div>
     </div>
     <SoftwareDetail software={software} />
   </div>
