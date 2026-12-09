@@ -34,6 +34,12 @@ describe("getPubliccodeYmlUrl", () => {
     );
   });
 
+  it("keeps GitLab subgroups in the path", () => {
+    expect(
+      getPubliccodeYmlUrl("https://gitlab.com/group/sub/project/-/tree/main"),
+    ).toBe("https://gitlab.com/group/sub/project/-/blob/HEAD/publiccode.yml");
+  });
+
   it("strips the .git suffix from a GitLab URL", () => {
     expect(getPubliccodeYmlUrl("https://gitlab.com/owner/project.git")).toBe(
       "https://gitlab.com/owner/project/-/blob/HEAD/publiccode.yml",

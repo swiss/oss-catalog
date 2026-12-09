@@ -98,5 +98,21 @@
   "editor.open": "Ouvrir l’éditeur dans une nouvelle fenêtre",
   "tools.title": "Outils d'aide OSS",
   "tools.intro": "Guides, listes de contrôle, fiches d'information et FAQ de la Chancellerie fédérale sur la publication de logiciels open source.",
-  "tools.link.bk": "Chancellerie fédérale"
+  "tools.link.bk": "Chancellerie fédérale",
+  "footer.publiccodeStatus": "Statut",
+  "status.title": "Statut",
+  "status.summary": "Des erreurs ont été trouvées dans le fichier publiccode.yml de {count} dépôts. Leur logiciel n'est pas ajouté au catalogue ou son entrée n'est pas mise à jour.",
+  "status.intro": "Le tableau présente, pour chaque dépôt, les messages de la dernière vérification.",
+  "status.details": "Les vérifications des {days} derniers jours sont prises en compte. Cette page est mise à jour toutes les 6 heures.",
+  "status.other": "Un logiciel peut aussi manquer parce que son dépôt ne contient pas de fichier publiccode.yml ou n'appartient à aucune organisation enregistrée.",
+  "status.other.link": "Afficher les organisations enregistrées",
+  "status.empty": "La dernière vérification n'a trouvé aucune erreur.",
+  "status.column.repository": "Dépôt",
+  "status.column.date": "Dernière vérification",
+  "status.column.messages": "Messages",
+  "status.level.error": "Erreur",
+  "status.level.warning": "Avertissement",
+  "status.catalogEntry": "Vers l'entrée du catalogue →",
+  "software.publiccodeWarning": "La dernière vérification a trouvé des erreurs dans le fichier publiccode.yml de ce logiciel. Les informations affichées peuvent être obsolètes.",
+  "software.publiccodeWarning.link": "Afficher les erreurs"
 }

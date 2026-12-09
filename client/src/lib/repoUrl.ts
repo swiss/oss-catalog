@@ -14,7 +14,8 @@ export function parseRepoUrl(url: string | undefined): RepoInfo | undefined {
   }
 
   const gitLabMatch = url.match(
-    /^(?:https?:\/\/)?(?:www\.)?gitlab\.com\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/.*)?$/i,
+    // GitLab allows subgroups (group/sub/project); "/-/" starts the non-project part of a URL.
+    /^(?:https?:\/\/)?(?:www\.)?gitlab\.com\/([^/]+)\/(.+?)(?:\.git)?\/?(?:\/-\/.*)?$/i,
   );
   if (gitLabMatch) {
     const [, owner, repo] = gitLabMatch;

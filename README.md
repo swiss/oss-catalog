@@ -132,7 +132,9 @@ For local development you can skip adding publishers and running the crawler: th
 just seed
 ```
 
-The fixtures are in `seed/` (`fixtures.json` and one `publiccode.yml` per software). Publishers that already exist are
+The fixtures are in `seed/` (`fixtures.json` and one `publiccode.yml` per software). The seed also posts two
+crawler logs with an invalid `publiccode.yml` (one listed software, one repository that was never listed), so the
+`publiccode-status` page and the warning on the detail page show up locally. Publishers that already exist are
 skipped. The database has no volume, so `just stop-api && just start-api` resets it.
 
 ### Crawler
@@ -159,6 +161,24 @@ pnpm scope:client dev
 ```
 
 Then visit http://localhost:4321
+
+#### Against the live API
+
+The client reads the API from `API_BASEURL` (default: `http://localhost:3000/v1`). To work with the production data
+(read-only, no token needed), point it to the live API:
+
+```bash
+just start-frontend-live   # dev server at http://localhost:4321
+just build-frontend-live   # production build, then preview at http://localhost:4321
+```
+
+or without `just`:
+
+```bash
+API_BASEURL=https://oss-catalog-api.ocp.cloudscale.puzzle.ch/v1 pnpm scope:client dev
+```
+
+The dev server loads the data once, restart it to see newer crawler results.
 
 ### Embedded publiccode Editor
 

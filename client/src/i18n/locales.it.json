@@ -98,5 +98,21 @@
   "editor.open": "Aprire l’editor in una nuova finestra",
   "tools.title": "Guida OSS",
   "tools.intro": "Guide, liste di controllo, schede informative e FAQ della Cancelleria federale sulla pubblicazione di software open source.",
-  "tools.link.bk": "Cancelleria federale"
+  "tools.link.bk": "Cancelleria federale",
+  "footer.publiccodeStatus": "Stato",
+  "status.title": "Stato",
+  "status.summary": "Sono stati trovati errori nel file publiccode.yml di {count} repository. Il loro software non viene aggiunto al catalogo o la sua voce non viene aggiornata.",
+  "status.intro": "La tabella mostra, per ogni repository, i messaggi dell'ultima verifica.",
+  "status.details": "Sono considerate le verifiche degli ultimi {days} giorni. Questa pagina viene aggiornata ogni 6 ore.",
+  "status.other": "Un software può mancare anche perché il suo repository non contiene un file publiccode.yml o non appartiene a un'organizzazione registrata.",
+  "status.other.link": "Mostra le organizzazioni registrate",
+  "status.empty": "L'ultima verifica non ha trovato errori.",
+  "status.column.repository": "Repository",
+  "status.column.date": "Ultima verifica",
+  "status.column.messages": "Messaggi",
+  "status.level.error": "Errore",
+  "status.level.warning": "Avviso",
+  "status.catalogEntry": "Alla voce del catalogo →",
+  "software.publiccodeWarning": "L'ultima verifica ha trovato errori nel file publiccode.yml di questo software. Le informazioni mostrate potrebbero non essere aggiornate.",
+  "software.publiccodeWarning.link": "Mostra errori"
 }

@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SoftwareDetail from "@/components/SoftwareDetail.astro";
+import Notification from "@/components/Notification.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import type { PubliccodeYml, Software } from "@/lib/software";
@@ -8,6 +9,7 @@ import { load } from "js-yaml";
 import { hashUrl } from "@/utils/hash";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
+import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
 
 export async function getStaticPaths() {
   const softwares = await getSoftwares();
@@ -35,6 +37,7 @@ const software: Software = {
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const homeUrl = getRelativeLocaleUrl(lang);
+const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
 const softwareName = software.publiccode.name;
@@ -51,18 +54,29 @@ const softwareName = software.publiccode.name;
       id="back-to-catalog"
       href={homeUrl}
       class="btn btn--outline btn--sm btn--icon-left btn--back"
-      ><svg
+    >
+      <svg
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
         class="icon icon--base icon--ArrowLeft btn__icon"
-        ><path
+      >
+        <path
           xmlns="http://www.w3.org/2000/svg"
           d="m8.306 5.116-4.066 7.044 4.066 7.044.65-.375-3.633-6.294h15.187v-.75h-15.187l3.633-6.294z"
-        ></path></svg
-      ><span class="btn__text">{t("software.back")}</span></a
-    >
+        ></path>
+      </svg>
+      <span class="btn__text">{t("software.back")}</span>
+    </a>
   </div>
   <div class="container vertical-spacing">
+    {publiccodeInvalid && (
+      <Notification type="warning">
+        {t("software.publiccodeWarning")}{" "}
+        <a href={getRelativeLocaleUrl(lang, "publiccode-status")}>
+          {t("software.publiccodeWarning.link")}
+        </a>
+      </Notification>
+    )}
     <h1 class="h2">{t("software.title")}</h1>
     <SoftwareDetail software={software} />
   </div>

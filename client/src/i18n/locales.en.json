@@ -98,5 +98,21 @@
   "editor.open": "Open the editor in a new window",
   "tools.title": "OSS Tools",
   "tools.intro": "Guidelines, checklists, fact sheets and FAQ from the Federal Chancellery on publishing open source software.",
-  "tools.link.bk": "Federal Chancellery"
+  "tools.link.bk": "Federal Chancellery",
+  "footer.publiccodeStatus": "Status",
+  "status.title": "Status",
+  "status.summary": "Errors were found in the publiccode.yml of {count} repositories. Their software is not added to the catalogue, or its entry is not updated.",
+  "status.intro": "The table lists the messages of the most recent check for each repository.",
+  "status.details": "Checks of the last {days} days are included. This page is updated every 6 hours.",
+  "status.other": "Software can also be missing because its repository has no publiccode.yml or does not belong to a registered organisation.",
+  "status.other.link": "Show registered organisations",
+  "status.empty": "The most recent check found no errors.",
+  "status.column.repository": "Repository",
+  "status.column.date": "Last check",
+  "status.column.messages": "Messages",
+  "status.level.error": "Error",
+  "status.level.warning": "Warning",
+  "status.catalogEntry": "To catalogue entry →",
+  "software.publiccodeWarning": "The most recent check found errors in the publiccode.yml of this software. The information shown may be outdated.",
+  "software.publiccodeWarning.link": "Show errors"
 }
