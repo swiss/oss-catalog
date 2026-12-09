@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
+import Notification from "@/components/Notification.astro";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import { locales } from "@/i18n/locales";
 import {
@@ -21,6 +22,9 @@ const t = useTranslations(lang);
 const repositories = await getInvalidRepositories();
 const dateFormat = new Intl.DateTimeFormat(lang, {
   dateStyle: "medium",
+  timeZone: "Europe/Zurich",
+});
+const timeFormat = new Intl.DateTimeFormat(lang, {
   timeStyle: "short",
   timeZone: "Europe/Zurich",
 });
@@ -39,14 +43,16 @@ const levelLabel = (level: string) =>
     </div>
   </section>
   <section class="container section--default vertical-spacing">
-    <p>{t("status.intro", { days: LOG_WINDOW_DAYS })}</p>
-    <p>{t("status.other")}</p>
-    {
-      repositories.length === 0 ? (
-        <div class="notification notification--info">
-          <div class="notification__content">{t("status.empty")}</div>
-        </div>
-      ) : (
+    {repositories.length === 0 ? (
+      <Notification type="success">{t("status.empty")}</Notification>
+    ) : (
+      <Notification type="error">
+        {t("status.summary", { count: repositories.length })}
+      </Notification>
+    )}
+    {repositories.length > 0 && (
+      <>
+        <p>{t("status.intro")}</p>
         <table class="table">
           <thead>
             <tr>
@@ -69,7 +75,7 @@ const levelLabel = (level: string) =>
                       repo.name
                     )}
                     {repo.listed && repo.url && (
-                      <div>
+                      <div class="mt-3">
                         <a
                           href={getRelativeLocaleUrl(
                             lang,
@@ -81,7 +87,11 @@ const levelLabel = (level: string) =>
                       </div>
                     )}
                   </td>
-                  <td>{dateFormat.format(new Date(repo.crawledAt))}</td>
+                  <td class="whitespace-nowrap">
+                    {dateFormat.format(new Date(repo.crawledAt))}
+                    <br />
+                    {timeFormat.format(new Date(repo.crawledAt))}
+                  </td>
                   <td>
                     <ul>
                       {repo.messages.map(({ line, level, message }) => (
@@ -113,7 +123,18 @@ const levelLabel = (level: string) =>
             })}
           </tbody>
         </table>
-      )
-    }
+      </>
+    )}
+    <p>{t("status.details", { days: LOG_WINDOW_DAYS })}</p>
+    <p>
+      {t("status.other")}{" "}
+      <a
+        href="https://github.com/swiss/index/blob/main/README.md"
+        target="_blank"
+        rel="noopener"
+      >
+        {t("status.other.link")}
+      </a>
+    </p>
   </section>
 </Layout>

@@ -15,10 +15,6 @@ interface Props {
 
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
-const impressumUrl = getRelativeLocaleUrl(
-  Astro.currentLocale as Lang,
-  "impressum",
-);
 
 const title = Astro.props.title ?? t("index.title");
 const description = Astro.props.description ?? t("index.subtitle");
@@ -90,7 +86,9 @@ const buildDateFormatted = `${buildDate.toLocaleDateString(dateLocale, {
   </head>
   <body>
     <header id="main-header">
-      <a href="#main-content" class="skip-to-content">{t("index.skip")}</a>
+      <a href="#main-content" class="skip-to-content">
+        {t("index.skip")}
+      </a>
       <TopBar />
       <TopHeader />
 
@@ -115,15 +113,20 @@ const buildDateFormatted = `${buildDate.toLocaleDateString(dateLocale, {
               </a>
             </li>
             <li>
-              <a href={impressumUrl} class="footer__link"
-                >{t("footer.impressum")}</a
+              <a
+                href={getRelativeLocaleUrl(lang, "impressum")}
+                class="footer__link"
               >
+                {t("footer.impressum")}
+              </a>
             </li>
             <li>
               <a
                 href={getRelativeLocaleUrl(lang, "publiccode-status")}
-                class="footer__link">{t("footer.publiccodeStatus")}</a
+                class="footer__link"
               >
+                {t("footer.publiccodeStatus")}
+              </a>
             </li>
             <li class="grow"></li>
             <li>
