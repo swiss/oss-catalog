@@ -126,6 +126,7 @@
   "bestPractices.status.notEvaluated": "not evaluated",
   "bestPractices.howToFix": "How to fix",
   "bestPractices.nextLevel": "{count} criteria missing to reach {level}.",
+  "bestPractices.carried": "GitHub data could not be loaded in the latest build. The level shown is from the check on {date}.",
   "bestPractices.badge": "Badge for your README",
   "bestPractices.copy": "Copy",
   "bestPractices.learnMore": "Learn more",

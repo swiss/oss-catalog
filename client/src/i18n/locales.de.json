@@ -126,6 +126,7 @@
   "bestPractices.status.notEvaluated": "nicht geprüft",
   "bestPractices.howToFix": "So geht's",
   "bestPractices.nextLevel": "Noch {count} Kriterien bis {level}.",
+  "bestPractices.carried": "Die GitHub-Daten konnten beim letzten Build nicht geladen werden. Die angezeigte Stufe stammt aus der Prüfung vom {date}.",
   "bestPractices.badge": "Badge für Ihr README",
   "bestPractices.copy": "Kopieren",
   "bestPractices.learnMore": "Mehr erfahren",

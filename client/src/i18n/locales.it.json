@@ -126,6 +126,7 @@
   "bestPractices.status.notEvaluated": "non valutato",
   "bestPractices.howToFix": "Come fare",
   "bestPractices.nextLevel": "Mancano ancora {count} criteri per raggiungere {level}.",
+  "bestPractices.carried": "Non è stato possibile caricare i dati GitHub nell'ultimo build. Il livello mostrato proviene dalla verifica del {date}.",
   "bestPractices.badge": "Badge per il vostro README",
   "bestPractices.copy": "Copia",
   "bestPractices.learnMore": "Scopri di più",

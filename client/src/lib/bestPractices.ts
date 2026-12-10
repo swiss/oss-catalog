@@ -28,7 +28,17 @@ export type CriterionResult = {
   guideUrl: string;
 };
 
-export type Evaluation = { level: Level; criteria: CriterionResult[] };
+export type Evaluation = {
+  level: Level;
+  criteria: CriterionResult[];
+  /** When the level was last decided with full data; unset when it was never checked. */
+  checkedAt?: string;
+  /** The level comes from a previous build because GitHub data was missing. */
+  carried?: boolean;
+};
+
+/** Published at /best-practices.json, read back by the next build. */
+export type PreviousLevel = { level: Level; checkedAt: string };
 
 export const LEVELS: Exclude<Level, "listed">[] = [
   "documented",
@@ -47,6 +57,8 @@ const PUBLICCODE_DOCS = "https://yml.publiccode.tools/schema.core.html";
 const SCORECARD_CHECKS =
   "https://github.com/ossf/scorecard/blob/main/docs/checks.md";
 const SIX_MONTHS_MS = 183 * 24 * 60 * 60 * 1000;
+const KEEP_PREVIOUS_MS = 7 * 24 * 60 * 60 * 1000;
+const ALL_LEVELS: Level[] = ["listed", ...LEVELS];
 
 type Input = {
   publiccode: PubliccodeYml;
@@ -183,6 +195,8 @@ export function evaluate(
   github?: GithubData,
   scorecard?: ScorecardData,
   now = new Date(),
+  onGithub = false,
+  previous?: PreviousLevel,
 ): Evaluation {
   const input = { publiccode, github, scorecard, now };
   const criteria = CRITERIA.map(({ id, level, guideUrl, check }) => ({
@@ -200,7 +214,27 @@ export function evaluate(
     if (!own.some((c) => c.status === "passed")) break;
     level = candidate;
   }
-  return { level, criteria };
+
+  // GitHub repo without GitHub data (API error, no token, renamed repo): its level
+  // must never rise on unchecked criteria. Keep the last checked level for up to
+  // 7 days, capped by the criteria that did run; after that, or without one, listed.
+  if (onGithub && !github) {
+    const fresh =
+      previous &&
+      now.getTime() - Date.parse(previous.checkedAt) <= KEEP_PREVIOUS_MS;
+    if (!fresh) return { level: "listed", criteria };
+    const lower = Math.min(
+      ALL_LEVELS.indexOf(level),
+      ALL_LEVELS.indexOf(previous.level),
+    );
+    return {
+      level: ALL_LEVELS[lower],
+      criteria,
+      checkedAt: previous.checkedAt,
+      carried: true,
+    };
+  }
+  return { level, criteria, checkedAt: now.toISOString() };
 }
 
 /** Missing criteria of the level above, or undefined at the top level. */
@@ -355,6 +389,34 @@ export function getBestPractices(): Promise<Map<string, Evaluation>> {
   return (bestPractices ??= computeBestPractices());
 }
 
+/** Levels of the deployed site; empty on first deploy or any error. */
+export async function fetchPreviousLevels(
+  site: string | undefined,
+): Promise<Map<string, PreviousLevel>> {
+  const result = new Map<string, PreviousLevel>();
+  if (!site) return result;
+  try {
+    const response = await fetch(new URL("/best-practices.json", site), {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return result;
+    const data: Record<string, PreviousLevel> = await response.json();
+    // Remote data: only keep well-formed entries.
+    for (const [url, entry] of Object.entries(data)) {
+      if (
+        ALL_LEVELS.includes(entry?.level) &&
+        typeof entry.checkedAt === "string" &&
+        !Number.isNaN(Date.parse(entry.checkedAt))
+      ) {
+        result.set(url, { level: entry.level, checkedAt: entry.checkedAt });
+      }
+    }
+  } catch (error) {
+    console.warn(`Previous best-practice levels: ${error}`);
+  }
+  return result;
+}
+
 async function computeBestPractices(): Promise<Map<string, Evaluation>> {
   const softwares = await getSoftwares();
   const githubRepos = new Map<string, Repo>();
@@ -363,10 +425,11 @@ async function computeBestPractices(): Promise<Map<string, Evaluation>> {
     if (info?.type === "github") githubRepos.set(repoKey(info), info);
   }
   const repos = [...githubRepos.values()];
-  const [github, scorecards] = await Promise.all([
+  const [github, scorecards, previous] = await Promise.all([
     // process.env, not import.meta.env: Vite only exposes vars from client/.env files
     fetchGithubData(repos, process.env.GITHUB_TOKEN),
     fetchScorecards(repos),
+    fetchPreviousLevels(import.meta.env.SITE),
   ]);
 
   return new Map(
@@ -379,6 +442,9 @@ async function computeBestPractices(): Promise<Map<string, Evaluation>> {
           load(software.publiccodeYml) as PubliccodeYml,
           key ? github.get(key) : undefined,
           key ? scorecards.get(key) : undefined,
+          undefined,
+          !!key,
+          previous.get(software.url),
         ),
       ];
     }),

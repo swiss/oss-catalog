@@ -49,10 +49,10 @@ Targets are stable external docs: publiccode.yml docs, GitHub docs for SECURITY.
 ## Risks / Trade-offs
 
 - [Many small gov repos are not in the Scorecard dataset, so they can't reach Secure practices] -> Their guidance link points to the Scorecard GitHub Action, which publishes results to the API. That makes the gap a nudge in itself.
-- [Level flaps when an API is down during one build] -> Accepted. Not evaluated never lowers a level below what other criteria allow, and the next build 6 h later corrects it.
+- [Level flaps when an API is down during one build] -> Each build publishes `/best-practices.json` (level and `checkedAt` per software URL). When GitHub data is missing, the next build reuses that level if it is at most 7 days old, capped by the criteria that did run, and the checklist page shows a note with the check date. Older or no entry: Listed. So a failure never raises a level (e.g. an archived repo shown as Maintained), and a broken token cannot freeze levels for more than 7 days. Failures are logged as warnings.
 - [Build time grows] -> Bounded by the concurrency limit and per-request timeouts (about 5 s each). Expected to add a few seconds.
 - [Gaming the criteria] -> Criteria were chosen so that gaming them still improves the project (adding SECURITY.md, enabling Renovate).
-- [Local builds without a token show most criteria as not evaluated] -> Documented in README; set `GITHUB_TOKEN` locally to see real data.
+- [Local builds without a token show most criteria as not evaluated and reuse the deployed levels] -> Documented in README; set `GITHUB_TOKEN` locally to see real data.
 
 ## Migration Plan
 

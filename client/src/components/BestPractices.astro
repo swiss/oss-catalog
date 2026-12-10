@@ -13,7 +13,8 @@ interface Props {
 }
 
 const { evaluation, badgeUrl } = Astro.props;
-const t = useTranslations(Astro.currentLocale as Lang);
+const lang = Astro.currentLocale as Lang;
+const t = useTranslations(lang);
 
 const upcoming = nextLevel(evaluation);
 // The README badge links back to this page
@@ -30,6 +31,17 @@ const ICON_PATH = {
 ---
 
 <div class="vertical-spacing">
+  {evaluation.carried && (
+    <div class="notification notification--info">
+      <div class="notification__content">
+        <p>
+          {t("bestPractices.carried", {
+            date: new Date(evaluation.checkedAt!).toLocaleDateString(`${lang}-CH`),
+          })}
+        </p>
+      </div>
+    </div>
+  )}
   {upcoming && upcoming.missing > 0 && (
     <div class="notification notification--info">
       <div class="notification__content">
