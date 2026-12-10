@@ -28,7 +28,7 @@ The system SHALL evaluate bonus criteria that are shown but never change the lev
 - **THEN** its level is Listed and the bonus is shown as passed
 
 ### Requirement: Not evaluated criteria
-A criterion whose data is unavailable (repository not on GitHub, API error, rate limit, no API token) SHALL have the status not evaluated. A not evaluated criterion SHALL NOT block a level, and the build SHALL NOT fail because of it.
+A criterion whose data is unavailable (repository not on GitHub, API error, rate limit, no API token) SHALL have the status not evaluated. A not evaluated criterion SHALL NOT block a level, and the build SHALL NOT fail because of it. Exception: a GitHub repository whose GitHub data is unavailable SHALL keep its level from the deployed site, if that level was checked within the last 7 days, capped by the criteria that were evaluated; otherwise it SHALL stay at Listed. An API failure SHALL never raise a level, and the detail page SHALL say when a level comes from an earlier check.
 
 #### Scenario: GitLab repository
 - **WHEN** a software's repository is hosted on GitLab
@@ -37,6 +37,10 @@ A criterion whose data is unavailable (repository not on GitHub, API error, rate
 #### Scenario: Scorecard API down
 - **WHEN** the Scorecard API returns an error during the build
 - **THEN** the build succeeds and the Scorecard criteria are not evaluated
+
+#### Scenario: GitHub API down
+- **WHEN** the GitHub API returns an error or no token is set during the build
+- **THEN** the build succeeds, the GitHub criteria are not evaluated and every GitHub repository keeps its deployed level from the last 7 days, or Listed
 
 ### Requirement: Level computation
 Every catalog software SHALL have at least the level Listed. A software SHALL reach a higher level only when it reached the level below, no criterion of that level is missing, and at least one criterion of that level is passed.
