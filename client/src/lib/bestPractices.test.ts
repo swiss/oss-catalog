@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   evaluate,
   fetchGithubData,
+  fetchPreviousLevels,
   fetchScorecard,
   nextLevel,
   renderBadge,
@@ -69,6 +70,40 @@ describe("evaluate", () => {
     expect(status(e, "contributing")).toBe("notEvaluated");
     expect(status(e, "scorecardScore")).toBe("notEvaluated");
     expect(e.level).toBe("maintained"); // secure has no passed criterion
+  });
+
+  it("holds a GitHub repo at listed when its GitHub data is missing", () => {
+    const e = evaluate(documented, undefined, scorecard, now, true);
+    expect(status(e, "notArchived")).toBe("notEvaluated");
+    expect(e.level).toBe("listed");
+    expect(e.checkedAt).toBeUndefined();
+  });
+
+  it("keeps the previous level when GitHub data is missing", () => {
+    const e = evaluate(documented, undefined, scorecard, now, true, {
+      level: "secure",
+      checkedAt: "2026-11-28T00:00:00Z",
+    });
+    expect(e).toMatchObject({ level: "secure", carried: true, checkedAt: "2026-11-28T00:00:00Z" });
+    // capped by the checks that did run
+    const capped = evaluate(
+      { ...documented, maintenance: { type: "none", contacts: [{ name: "A" }] } } as unknown as PubliccodeYml,
+      undefined, scorecard, now, true, { level: "secure", checkedAt: "2026-11-28T00:00:00Z" },
+    );
+    expect(capped.level).toBe("documented");
+  });
+
+  it("drops a previous level older than 7 days", () => {
+    const e = evaluate(documented, undefined, scorecard, now, true, {
+      level: "maintained",
+      checkedAt: "2026-11-20T00:00:00Z",
+    });
+    expect(e.level).toBe("listed");
+    expect(e.carried).toBeUndefined();
+  });
+
+  it("stamps a fully checked evaluation with the build time", () => {
+    expect(evaluate(documented, github, scorecard, now, true).checkedAt).toBe(now.toISOString());
   });
 
   it("treats inconclusive Scorecard checks (-1) as not evaluated", () => {
@@ -151,6 +186,26 @@ describe("fetchGithubData", () => {
     expect((await fetchGithubData(repos, "token")).size).toBe(0);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 502"));
     warn.mockRestore();
+  });
+});
+
+describe("fetchPreviousLevels", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps only well-formed entries", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
+      "https://github.com/swiss/a": { level: "maintained", checkedAt: "2026-11-28T00:00:00Z" },
+      "https://github.com/swiss/b": { level: "<script>", checkedAt: "2026-11-28T00:00:00Z" },
+      "https://github.com/swiss/c": { level: "secure", checkedAt: "soon" },
+      "https://github.com/swiss/d": null,
+    })));
+    const result = await fetchPreviousLevels("https://example.org");
+    expect([...result.keys()]).toEqual(["https://github.com/swiss/a"]);
+  });
+
+  it("returns nothing on 404", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 404 })));
+    expect((await fetchPreviousLevels("https://example.org")).size).toBe(0);
   });
 });
 
