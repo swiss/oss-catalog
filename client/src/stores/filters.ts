@@ -56,6 +56,9 @@ export function clearSelectionsForType(type: OrganisationType) {
   }
 }
 
+/** sessionStorage key of the last overview URL including its filter query. */
+export const OVERVIEW_URL_KEY = "overviewUrl";
+
 let filtersAppliedFromUrl = false;
 
 export function applyFiltersFromUrl() {
@@ -104,6 +107,11 @@ function updateUrl() {
     ? `${window.location.pathname}?${query}`
     : window.location.pathname;
   window.history.replaceState(null, "", newUrl);
+  try {
+    sessionStorage.setItem(OVERVIEW_URL_KEY, newUrl);
+  } catch {
+    // Storage can be unavailable (e.g. blocked); "back" then drops the filters.
+  }
 }
 
 // A single user action can change several atoms (e.g. switching the
