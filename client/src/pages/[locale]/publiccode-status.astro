@@ -53,76 +53,78 @@ const levelLabel = (level: string) =>
     {repositories.length > 0 && (
       <>
         <p>{t("status.intro")}</p>
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{t("status.column.repository")}</th>
-              <th>{t("status.column.date")}</th>
-              <th>{t("status.column.messages")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {repositories.map((repo) => {
-              const ymlUrl = getPubliccodeYmlUrl(repo.url);
-              return (
-                <tr>
-                  <td>
-                    {repo.url ? (
-                      <a href={repo.url} target="_blank" rel="noopener">
-                        {repo.name}
-                      </a>
-                    ) : (
-                      repo.name
-                    )}
-                    {repo.listed && repo.url && (
-                      <div class="mt-3">
-                        <a
-                          href={getRelativeLocaleUrl(
-                            lang,
-                            `softwares/${hashUrl(repo.url)}`,
-                          )}
-                        >
-                          {t("status.catalogEntry")}
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{t("status.column.repository")}</th>
+                <th>{t("status.column.date")}</th>
+                <th>{t("status.column.messages")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {repositories.map((repo) => {
+                const ymlUrl = getPubliccodeYmlUrl(repo.url);
+                return (
+                  <tr>
+                    <td>
+                      {repo.url ? (
+                        <a href={repo.url} target="_blank" rel="noopener">
+                          {repo.name}
                         </a>
-                      </div>
-                    )}
-                  </td>
-                  <td class="whitespace-nowrap">
-                    {dateFormat.format(new Date(repo.crawledAt))}
-                    <br />
-                    {timeFormat.format(new Date(repo.crawledAt))}
-                  </td>
-                  <td>
-                    <ul>
-                      {repo.messages.map(({ line, level, message }) => (
-                        <li>
-                          <strong>{levelLabel(level)}</strong>
-                          {line !== undefined && (
-                            <>
-                              {" "}
-                              {ymlUrl ? (
-                                <a
-                                  href={`${ymlUrl}#L${line}`}
-                                  target="_blank"
-                                  rel="noopener"
-                                >
+                      ) : (
+                        repo.name
+                      )}
+                      {repo.listed && repo.url && (
+                        <div class="mt-3">
+                          <a
+                            href={getRelativeLocaleUrl(
+                              lang,
+                              `softwares/${hashUrl(repo.url)}`,
+                            )}
+                          >
+                            {t("status.catalogEntry")}
+                          </a>
+                        </div>
+                      )}
+                    </td>
+                    <td class="whitespace-nowrap">
+                      {dateFormat.format(new Date(repo.crawledAt))}
+                      <br />
+                      {timeFormat.format(new Date(repo.crawledAt))}
+                    </td>
+                    <td class="min-w-64 [overflow-wrap:anywhere]">
+                      <ul>
+                        {repo.messages.map(({ line, level, message }) => (
+                          <li>
+                            <strong>{levelLabel(level)}</strong>
+                            {line !== undefined && (
+                              <>
+                                {" "}
+                                {ymlUrl ? (
+                                  <a
+                                    href={`${ymlUrl}#L${line}`}
+                                    target="_blank"
+                                    rel="noopener"
+                                  >
+                                    <code>publiccode.yml:{line}</code>
+                                  </a>
+                                ) : (
                                   <code>publiccode.yml:{line}</code>
-                                </a>
-                              ) : (
-                                <code>publiccode.yml:{line}</code>
-                              )}
-                            </>
-                          )}
-                          : {message}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                                )}
+                              </>
+                            )}
+                            : {message}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </>
     )}
     <p>{t("status.details", { days: LOG_WINDOW_DAYS })}</p>
