@@ -136,6 +136,7 @@
   "bestPractices.criterion.screenshots": "At least one screenshot",
   "bestPractices.criterion.contact": "Maintenance contact or contractor",
   "bestPractices.criterion.contributing": "Contribution guidelines (CONTRIBUTING)",
+  "bestPractices.criterion.licenseFile": "License file in the repository",
   "bestPractices.criterion.maintenanceType": "Software is maintained (maintenance type is not \"none\")",
   "bestPractices.criterion.notArchived": "Repository is not archived",
   "bestPractices.criterion.recentCommit": "Commit within the last 6 months",

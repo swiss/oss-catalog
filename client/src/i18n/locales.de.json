@@ -136,6 +136,7 @@
   "bestPractices.criterion.screenshots": "Mindestens ein Screenshot",
   "bestPractices.criterion.contact": "Wartungskontakt oder Auftragnehmer",
   "bestPractices.criterion.contributing": "Anleitung für Mitwirkende (CONTRIBUTING)",
+  "bestPractices.criterion.licenseFile": "Lizenzdatei im Repository",
   "bestPractices.criterion.maintenanceType": "Software wird gewartet (Wartungsart nicht «none»)",
   "bestPractices.criterion.notArchived": "Repository ist nicht archiviert",
   "bestPractices.criterion.recentCommit": "Commit in den letzten 6 Monaten",

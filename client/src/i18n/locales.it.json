@@ -136,6 +136,7 @@
   "bestPractices.criterion.screenshots": "Almeno uno screenshot",
   "bestPractices.criterion.contact": "Contatto di manutenzione o appaltatore",
   "bestPractices.criterion.contributing": "Linee guida per i contributi (CONTRIBUTING)",
+  "bestPractices.criterion.licenseFile": "File di licenza nel repository",
   "bestPractices.criterion.maintenanceType": "Il software è mantenuto (tipo di manutenzione diverso da «none»)",
   "bestPractices.criterion.notArchived": "Il repository non è archiviato",
   "bestPractices.criterion.recentCommit": "Commit negli ultimi 6 mesi",

@@ -136,6 +136,7 @@
   "bestPractices.criterion.screenshots": "Au moins une capture d'écran",
   "bestPractices.criterion.contact": "Contact de maintenance ou mandataire",
   "bestPractices.criterion.contributing": "Guide de contribution (CONTRIBUTING)",
+  "bestPractices.criterion.licenseFile": "Fichier de licence dans le dépôt",
   "bestPractices.criterion.maintenanceType": "Le logiciel est maintenu (type de maintenance différent de «none»)",
   "bestPractices.criterion.notArchived": "Le dépôt n'est pas archivé",
   "bestPractices.criterion.recentCommit": "Commit au cours des 6 derniers mois",
