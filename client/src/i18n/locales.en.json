@@ -121,6 +121,7 @@
   "bestPractices.level.maintained": "Maintained",
   "bestPractices.level.secure": "Secure practices",
   "bestPractices.level.bonus": "Bonus",
+  "bestPractices.bonusHint": "Additional recommendations. They do not affect the level.",
   "bestPractices.status.passed": "passed",
   "bestPractices.status.missing": "missing",
   "bestPractices.status.notEvaluated": "not evaluated",
