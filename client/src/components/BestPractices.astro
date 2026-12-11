@@ -63,7 +63,9 @@ const ICON_PATH = {
           <Fragment set:html={renderBadge(level)} />
         )}
       </h2>
-      <ul class="border border-border rounded-md min-w-0">
+      <div class="vertical-spacing min-w-0">
+      {level === "bonus" && <p>{t("bestPractices.bonusHint")}</p>}
+      <ul class="border border-border rounded-md">
         {evaluation.criteria
           .filter((c) => c.level === level)
           .map((c) => (
@@ -93,6 +95,7 @@ const ICON_PATH = {
             </li>
           ))}
       </ul>
+      </div>
     </div>
   ))}
   <div class="info-block border-t">
