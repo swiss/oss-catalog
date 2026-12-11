@@ -1,0 +1,63 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import BestPractices from "@/components/BestPractices.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { type Lang, useTranslations } from "@/i18n/utils";
+import type { PubliccodeYml } from "@/lib/software";
+import { load } from "js-yaml";
+import { hashUrl } from "@/utils/hash";
+import { getSoftwares } from "@/lib/software";
+import { locales } from "@/i18n/locales";
+import { getBestPractices } from "@/lib/bestPractices";
+
+export async function getStaticPaths() {
+  const softwares = await getSoftwares();
+  const bestPractices = await getBestPractices();
+
+  return softwares.flatMap((software) => {
+    // Every software has an evaluation: both come from getSoftwares()
+    const evaluation = bestPractices.get(software.url)!;
+    const name = (load(software.publiccodeYml) as PubliccodeYml).name;
+    return Object.keys(locales).map((locale) => ({
+      params: { locale, id: hashUrl(software.url) },
+      props: { name, url: software.url, evaluation },
+    }));
+  });
+}
+
+const { name, url, evaluation } = Astro.props;
+const lang = Astro.currentLocale as Lang;
+const t = useTranslations(lang);
+const detailUrl = getRelativeLocaleUrl(lang, `softwares/${hashUrl(url)}`);
+const badgeUrl = new URL(`/badges/${hashUrl(url)}.svg`, Astro.site);
+---
+
+<Layout title={`${name}: ${t("bestPractices.title")}`}>
+  <div class="container pt-8">
+    <a
+      href={detailUrl}
+      class="btn btn--outline btn--sm btn--icon-left btn--back"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        class="icon icon--base icon--ArrowLeft btn__icon"
+      >
+        <path
+          d="m8.306 5.116-4.066 7.044 4.066 7.044.65-.375-3.633-6.294h15.187v-.75h-15.187l3.633-6.294z"
+        ></path>
+      </svg>
+      <span class="btn__text">{name}</span>
+    </a>
+  </div>
+  <div class="container vertical-spacing">
+    <div>
+      <h1 class="h2">{name}</h1>
+      <img
+        src={badgeUrl.pathname}
+        alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
+      />
+    </div>
+    <BestPractices evaluation={evaluation} badgeUrl={badgeUrl} />
+  </div>
+</Layout>

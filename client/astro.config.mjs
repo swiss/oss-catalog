@@ -4,8 +4,9 @@ import dotenv from "dotenv";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 
-// Load environment variables from .env file
-dotenv.config();
+// Load environment variables from client/.env, then the repo-root .env
+// (shared with the crawler, e.g. GITHUB_TOKEN). Existing values win.
+dotenv.config({ path: [".env", "../.env"], quiet: true });
 
 // https://astro.build/config
 export default defineConfig({
