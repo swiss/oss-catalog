@@ -10,6 +10,7 @@ export type GithubData = {
   isArchived: boolean;
   lastCommit?: string;
   hasContributing: boolean;
+  hasLicense: boolean;
   hasSecurityPolicy: boolean;
   hasDependencyBot: boolean;
 };
@@ -120,6 +121,14 @@ const CRITERIA: {
     guideUrl:
       "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors",
     check: ({ github }) => github?.hasContributing,
+  },
+  {
+    id: "licenseFile",
+    level: "documented",
+    guideUrl:
+      "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-a-license-to-a-repository",
+    // publiccode.yml always declares a license; this checks the repo actually ships one.
+    check: ({ github }) => github?.hasLicense,
   },
   {
     id: "maintenanceType",
@@ -273,6 +282,7 @@ export async function fetchGithubData(
         (_, i) => `r${i}: repository(owner: $o${i}, name: $n${i}) {
           isArchived isSecurityPolicyEnabled
           contributingGuidelines { url }
+          licenseInfo { spdxId }
           defaultBranchRef { target { ... on Commit { committedDate } } }
           root: object(expression: "HEAD:") { ... on Tree { entries { name } } }
           dotGithub: object(expression: "HEAD:.github") { ... on Tree { entries { name } } }
@@ -319,6 +329,8 @@ export async function fetchGithubData(
           isArchived: !!r.isArchived,
           lastCommit: r.defaultBranchRef?.target?.committedDate,
           hasContributing: !!r.contributingGuidelines,
+          // null when GitHub detects no license file; unknown licenses still come back as "other"
+          hasLicense: !!r.licenseInfo,
           hasSecurityPolicy: !!r.isSecurityPolicyEnabled,
           hasDependencyBot: hasDependencyBot(r.root, r.dotGithub),
         });

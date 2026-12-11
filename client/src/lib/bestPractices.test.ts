@@ -26,6 +26,7 @@ const github: GithubData = {
   isArchived: false,
   lastCommit: "2026-11-01T00:00:00Z",
   hasContributing: true,
+  hasLicense: true,
   hasSecurityPolicy: true,
   hasDependencyBot: false,
 };
@@ -50,6 +51,12 @@ describe("evaluate", () => {
 
   it("reaches secure when everything passes", () => {
     expect(evaluate(documented, github, scorecard, now).level).toBe("secure");
+  });
+
+  it("stays listed when the repo has no license file", () => {
+    const e = evaluate(documented, { ...github, hasLicense: false }, scorecard, now);
+    expect(status(e, "licenseFile")).toBe("missing");
+    expect(e.level).toBe("listed");
   });
 
   it("marks a commit 8 months old as missing", () => {
@@ -174,6 +181,7 @@ describe("fetchGithubData", () => {
       isArchived: false,
       lastCommit: "2026-11-01T00:00:00Z",
       hasContributing: false,
+      hasLicense: false,
       hasSecurityPolicy: true,
       hasDependencyBot: true,
     });
