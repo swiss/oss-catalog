@@ -47,13 +47,6 @@ export const LEVELS: Exclude<Level, "listed">[] = [
   "secure",
 ];
 
-export const LEVEL_BADGE_CLASS: Record<Level, string> = {
-  listed: "badge--gray",
-  documented: "badge--blue",
-  maintained: "badge--indigo",
-  secure: "badge--green",
-};
-
 const PUBLICCODE_DOCS = "https://yml.publiccode.tools/schema.core.html";
 const SCORECARD_CHECKS =
   "https://github.com/ossf/scorecard/blob/main/docs/checks.md";
