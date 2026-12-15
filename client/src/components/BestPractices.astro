@@ -90,6 +90,7 @@ const ICON_PATH = {
               {c.status !== "passed" && (
                 <a href={c.guideUrl} target="_blank" rel="noreferrer" class="text-sm">
                   {t("bestPractices.howToFix")}
+                  <span class="sr-only">: {t(`bestPractices.criterion.${c.id}` as never)}</span>
                 </a>
               )}
             </li>
