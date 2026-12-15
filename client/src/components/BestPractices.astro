@@ -1,4 +1,5 @@
 ---
+import Notification from "./Notification.astro";
 import { type Lang, useTranslations } from "../i18n/utils";
 import {
   LEVELS,
@@ -32,27 +33,19 @@ const ICON_PATH = {
 
 <div class="vertical-spacing">
   {evaluation.carried && (
-    <div class="notification notification--info">
-      <div class="notification__content">
-        <p>
-          {t("bestPractices.carried", {
-            date: new Date(evaluation.checkedAt!).toLocaleDateString(`${lang}-CH`),
-          })}
-        </p>
-      </div>
-    </div>
+    <Notification type="info">
+      {t("bestPractices.carried", {
+        date: new Date(evaluation.checkedAt!).toLocaleDateString(`${lang}-CH`),
+      })}
+    </Notification>
   )}
   {upcoming && upcoming.missing > 0 && (
-    <div class="notification notification--info">
-      <div class="notification__content">
-        <p>
-          {t("bestPractices.nextLevel", {
-            count: upcoming.missing,
-            level: t(`bestPractices.level.${upcoming.level}`),
-          })}
-        </p>
-      </div>
-    </div>
+    <Notification type="info">
+      {t("bestPractices.nextLevel", {
+        count: upcoming.missing,
+        level: t(`bestPractices.level.${upcoming.level}`),
+      })}
+    </Notification>
   )}
   {/* Column labels for the grid below; wrapper hides them on mobile, where the columns stack (cd-bund CSS beats Tailwind layers on .info-block itself) */}
   <div class="max-md:hidden">
