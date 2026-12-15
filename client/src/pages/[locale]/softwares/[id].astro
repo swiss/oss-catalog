@@ -85,9 +85,9 @@ const softwareName = software.publiccode.name;
 <script>
   import { OVERVIEW_URL_KEY } from "@/stores/filters";
 
-  // "Back to overview" links to the overview with the filters last used in
-  // this tab, however the user got here. The browser's back button covers
-  // "back to where I was".
+  // The back link (#back-to-catalog) points to the overview with the filters
+  // last used in this browser tab (sessionStorage), however the user got here.
+  // The browser's back button covers "back to where I was".
   const backLink = document.getElementById(
     "back-to-catalog",
   ) as HTMLAnchorElement | null;
