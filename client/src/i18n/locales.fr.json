@@ -2,6 +2,7 @@
   "header.logo.title": "Chancellerie fédérale ChF",
   "header.title": "Catalogue Open Source Software",
   "header.lastUpdated": "Dernière mise à jour",
+  "footer.nextUpdate": "prochaine {time}",
   "header.menu": "Menu",
   "index.title": "Catalogue OSS",
   "index.subtitle": "Vous trouverez ici des logiciels développés par la Confédération, les cantons et les communes et publiés en open source.",

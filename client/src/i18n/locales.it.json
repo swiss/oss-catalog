@@ -2,6 +2,7 @@
   "header.logo.title": "Cancelleria federale CaF",
   "header.title": "Catalogo Open Source Software",
   "header.lastUpdated": "Ultimo aggiornamento",
+  "footer.nextUpdate": "prossimo {time}",
   "header.menu": "Menu",
   "index.title": "Catalogo OSS",
   "index.subtitle": "Qui trovate i software sviluppati dalla Confederazione, dai Cantoni e dai Comuni e pubblicati come open source.",

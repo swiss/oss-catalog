@@ -2,6 +2,7 @@
   "header.logo.title": "Bundeskanzlei BK",
   "header.title": "Open Source Software Katalog",
   "header.lastUpdated": "Letzte Aktualisierung",
+  "footer.nextUpdate": "nächste {time}",
   "header.menu": "Menü",
   "index.title": "OSS-Katalog",
   "index.subtitle": "Hier finden Sie Software, die Bund, Kantone und Gemeinden entwickelt und als Open Source veröffentlicht haben.",
