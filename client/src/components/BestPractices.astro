@@ -54,6 +54,13 @@ const ICON_PATH = {
       </div>
     </div>
   )}
+  {/* Column labels for the grid below; wrapper hides them on mobile, where the columns stack (cd-bund CSS beats Tailwind layers on .info-block itself) */}
+  <div class="max-md:hidden">
+    <div class="info-block pb-0!">
+      <p class="info-block__title mb-0!">{t("bestPractices.levelHeading")}</p>
+      <p class="info-block__title mb-0!">{t("bestPractices.criteriaHeading")}</p>
+    </div>
+  </div>
   {[...LEVELS, "bonus" as const].map((level) => (
     <div class="info-block border-t">
       <h2 class="info-block__title">

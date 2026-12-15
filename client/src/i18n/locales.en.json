@@ -148,5 +148,7 @@
   "bestPractices.criterion.scorecardScore": "OpenSSF Scorecard score of at least 7",
   "bestPractices.criterion.dependencyUpdateTool": "Automated dependency updates (e.g. Renovate, Dependabot)",
   "bestPractices.criterion.bestPracticesBadge": "OpenSSF Best Practices badge",
-  "bestPractices.criterion.allLanguages": "Description in German, French, Italian and English"
+  "bestPractices.criterion.allLanguages": "Description in German, French, Italian and English",
+  "bestPractices.levelHeading": "Level",
+  "bestPractices.criteriaHeading": "Criteria"
 }
