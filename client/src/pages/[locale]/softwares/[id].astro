@@ -85,18 +85,13 @@ const bestPracticesUrl = getRelativeLocaleUrl(
     )}
     <div>
       <h1 class="h2">{softwareName}</h1>
-      <div class="flex flex-wrap items-center gap-x-4">
-        <a href={bestPracticesUrl}>
-          <img
-            src={`/badges/${hashUrl(software.url)}.svg`}
-            alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
-          />
-        </a>
-        <a href={bestPracticesUrl}>
-          {t("bestPractices.learnMore")}
-          <span class="sr-only">: {t("bestPractices.title")}</span>
-        </a>
-      </div>
+      <a href={bestPracticesUrl} class="inline-flex flex-wrap items-center gap-x-4">
+        <img
+          src={`/badges/${hashUrl(software.url)}.svg`}
+          alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
+        />
+        {t("bestPractices.learnMore")}
+      </a>
     </div>
     <SoftwareDetail software={software} />
   </div>
