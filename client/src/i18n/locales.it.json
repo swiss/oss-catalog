@@ -131,7 +131,7 @@
   "bestPractices.status.missing": "mancante",
   "bestPractices.status.notEvaluated": "non valutato",
   "bestPractices.howToFix": "Come fare",
-  "bestPractices.nextLevel": "Mancano ancora {count} criteri per raggiungere {level}.",
+  "bestPractices.nextLevel": "Criteri mancanti per il livello «{level}»: {count}",
   "bestPractices.carried": "Non è stato possibile caricare i dati GitHub nell'ultimo build. Il livello mostrato proviene dalla verifica del {date}.",
   "bestPractices.badge": "Badge per il vostro README",
   "bestPractices.copy": "Copia",
