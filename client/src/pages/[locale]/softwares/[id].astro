@@ -83,29 +83,33 @@ const softwareName = software.publiccode.name;
 </Layout>
 
 <script>
-  // Going back through the history preserves the filters the user had set on
-  // the catalog. Only do so when we actually came from this site and the
-  // language has not changed, otherwise fall back to the plain catalog link
-  // in the href.
-  const backLink = document.getElementById("back-to-catalog");
-  const cameFromThisSite =
-    document.referrer !== "" &&
-    new URL(document.referrer).origin === location.origin;
+  import { OVERVIEW_URL_KEY } from "@/stores/filters";
 
-  const currentLocale = location.pathname.split("/")[1];
-  const referrerLocale = cameFromThisSite
-    ? new URL(document.referrer).pathname.split("/")[1]
-    : currentLocale;
+  // The back link (#back-to-catalog) points to the overview with the filters
+  // last used in this browser tab (sessionStorage), however the user got here.
+  // The browser's back button covers "back to where I was".
+  const backLink = document.getElementById(
+    "back-to-catalog",
+  ) as HTMLAnchorElement | null;
+  let stored: string | null = null;
+  try {
+    stored = sessionStorage.getItem(OVERVIEW_URL_KEY);
+  } catch {
+    // Storage unavailable: keep the plain overview link.
+  }
+  const overview = stored ? new URL(stored, location.origin) : null;
 
-  if (
-    backLink &&
-    cameFromThisSite &&
-    history.length > 1 &&
-    currentLocale === referrerLocale
-  ) {
-    backLink.addEventListener("click", (event) => {
-      event.preventDefault();
-      history.back();
-    });
+  // Only reuse it for the overview in the current language.
+  if (backLink && overview && overview.pathname === backLink.pathname) {
+    backLink.href = overview.href;
+
+    // Coming straight from that overview, go back through the history instead
+    // so the browser also restores the scroll position.
+    if (document.referrer === overview.href && history.length > 1) {
+      backLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        history.back();
+      });
+    }
   }
 </script>
