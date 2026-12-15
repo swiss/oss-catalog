@@ -134,13 +134,32 @@ const buildDateFormatted = `${buildDate.toLocaleDateString(dateLocale, {
                 class="footer__link"
                 href={`https://github.com/swiss/oss-catalog/commit/${commitHash}`}
                 target="_blank"
+                title={buildDateFormatted}
               >
-                {t("header.lastUpdated")}: {buildDateFormatted}
+                {t("header.lastUpdated")}:
+                <span
+                  id="build-time"
+                  data-build={buildDate.getTime()}
+                  data-lang={lang}
+                  data-next={t("footer.nextUpdate")}
+                  >{buildDateFormatted}</span
+                >
               </a>
             </li>
           </ul>
         </nav>
       </div>
     </footer>
+    <script>
+      import { formatRelative, nextBuild } from "../lib/relativeTime";
+
+      const el = document.getElementById("build-time");
+      if (el) {
+        const { build, lang, next } = el.dataset;
+        const now = Date.now();
+        const nextIn = formatRelative(nextBuild(now) - now, lang!);
+        el.textContent = `${formatRelative(Number(build) - now, lang!)} (${next!.replace("{time}", nextIn)})`;
+      }
+    </script>
   </body>
 </html>
