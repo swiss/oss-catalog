@@ -40,7 +40,8 @@ const homeUrl = getRelativeLocaleUrl(lang);
 const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
-const softwareName = software.publiccode.name;
+const softwareName =
+  softwareDescription?.localisedName ?? software.publiccode.name;
 const evaluation = (await getBestPractices()).get(software.url)!;
 const bestPracticesUrl = getRelativeLocaleUrl(
   lang,
