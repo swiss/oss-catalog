@@ -2,7 +2,6 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import type { CatalogSoftware } from "@/lib/software";
 import { SoftwareCard } from "./SoftwareCard.tsx";
 import { type Lang, useTranslations } from "@/i18n/utils";
-import { hashUrl } from "@/utils/hash";
 
 type Props = {
   lang: Lang;
@@ -27,7 +26,7 @@ export function SoftwareList({ lang, softwares, t }: Props) {
         <h2 className="sr-only">Results list</h2>
         <ul className="search-results-list">
           {softwares.map((s) => {
-            const detailUrl = `${getRelativeLocaleUrl(lang, "softwares")}${hashUrl(s.url)}`;
+            const detailUrl = `${getRelativeLocaleUrl(lang, "softwares")}${s.id}`;
             return (
               <li key={s.id}>
                 <SoftwareCard

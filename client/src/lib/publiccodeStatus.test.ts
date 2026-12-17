@@ -94,11 +94,13 @@ describe("invalidRepositories", () => {
       log(good("org/ok"), "2026-12-03T00:00:00Z"),
     ]);
 
-    const repos = invalidRepositories(results, [{ url: "https://github.com/Org/Zeta.git" }]);
+    const repos = invalidRepositories(results, [
+      { id: "zeta-id", url: "https://github.com/Org/Zeta.git" },
+    ]);
 
-    expect(repos.map((r) => [r.name, r.listed, r.url])).toEqual([
-      ["org/alpha", false, "https://github.com/org/alpha"],
-      ["org/zeta", true, "https://github.com/Org/Zeta.git"],
+    expect(repos.map((r) => [r.name, r.listed, r.url, r.softwareId])).toEqual([
+      ["org/alpha", false, "https://github.com/org/alpha", undefined],
+      ["org/zeta", true, "https://github.com/Org/Zeta.git", "zeta-id"],
     ]);
   });
 });

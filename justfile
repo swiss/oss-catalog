@@ -89,6 +89,14 @@ build-frontend-live:
     API_BASEURL={{live_api}} pnpm scope:client build
     pnpm scope:client preview
 
+alias li := legacy-ids
+[group('frontend')]
+# Behind an HTTP proxy, Node's fetch needs NODE_USE_ENV_PROXY=1.
+[doc('Record legacy software URL hashes -> ids (rerun before merging to main)')]
+legacy-ids:
+    pnpm install
+    API_BASEURL={{live_api}} pnpm scope:client legacy-ids
+
 alias sd := seed
 [group('api')]
 [doc('Add sample publishers, software and logs to the API (empty database expected)')]

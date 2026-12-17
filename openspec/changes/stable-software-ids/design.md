@@ -30,8 +30,8 @@ Format: a flat object `{ "<hash>": "<uuid>" }`, with keys sorted so diffs stay s
 ### 2. Script in `client/scripts/generate-legacy-ids.ts`, run with plain `node`
 Node 26 runs TypeScript directly, so there's no build step and no new dependency. The script:
 1. Reads `API_BASEURL` (default: the live API, the same one `just build-frontend-live` uses) and fetches every software, following `links.next` the way `fetchSoftwares` in `lib/software.ts` does. It can't import `software.ts` because that file uses `import.meta.env` and the `@/` aliases, so it repeats the small fetch loop.
-2. Imports `hashUrl` from `../src/utils/hash.ts` so the hashes are computed exactly as before.
-3. Merges into the existing JSON: adds missing hashes and never removes or changes entries. If a hash already maps to a different UUID, it exits non-zero before writing (spec: hash collision).
+2. Computes hashes with `hashUrl` from `src/utils/hash.ts`, so they match the old URLs exactly.
+3. Merges into the existing JSON using `mergeLegacyIds` (`src/lib/legacyIds.ts`, kept in `src/` so vitest covers it): adds missing hashes and never removes or changes entries. If a hash already maps to a different UUID, it exits non-zero before writing (spec: hash collision).
 4. Writes the file with sorted keys.
 
 It is exposed as `pnpm scope:client legacy-ids` (a `package.json` script) and a `just legacy-ids` recipe next to the other frontend recipes.
@@ -45,7 +45,7 @@ It is exposed as `pnpm scope:client legacy-ids` (a `package.json` script) and a 
 - `[locale]/softwares/[id].astro` and `softwares/[...id].astro`: `params.id = software.id`.
 - `SoftwareList.tsx`: `${...}${s.id}`.
 - `publiccode-status.astro`: links need the listed software's `id`. `invalidRepositories` in `publiccodeStatus.ts` currently maps `repoKey -> url`. Extend it to keep the matched software's `id` (as `softwareId`) on listed results, and widen the `Pick<Software, "url">` parameter to include `"id"`.
-- After this, `hashUrl` is imported only by the script.
+- After this, no page imports `hashUrl`; only the map tooling (`src/lib/legacyIds.ts` and the script) uses it.
 
 ### UI
 No new UI elements. The links are plain anchors that already exist, so no Swiss design system component is added or changed.
