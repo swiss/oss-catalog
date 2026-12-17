@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   evaluate,
   fetchGithubData,
-  fetchPreviousLevels,
+  completeAreas,
+  fetchPreviousResults,
   fetchScorecard,
-  nextLevel,
   renderBadge,
   type GithubData,
   type ScorecardData,
@@ -39,9 +39,22 @@ const scorecard: ScorecardData = {
 const status = (e: ReturnType<typeof evaluate>, id: string) =>
   e.criteria.find((c) => c.id === id)?.status;
 
+const recent = "2026-11-28T00:00:00Z";
+const stored = {
+  contributing: "passed",
+  licenseFile: "passed",
+  notArchived: "passed",
+  recentCommit: "missing",
+  securityPolicy: "passed",
+  dependencyUpdateTool: "missing",
+  scorecardScore: "passed", // not a GitHub criterion: fresh Scorecard data wins
+} as const;
+
 describe("evaluate", () => {
-  it("passes multilingual with de and fr", () => {
-    expect(status(evaluate(documented, github, scorecard, now), "multilingual")).toBe("passed");
+  it("passes two languages with de and fr, but not all four", () => {
+    const e = evaluate(documented, github, scorecard, now);
+    expect(status(e, "multilingual")).toBe("passed");
+    expect(status(e, "allLanguages")).toBe("missing");
   });
 
   it("counts regional language tags like de-CH", () => {
@@ -49,102 +62,75 @@ describe("evaluate", () => {
     expect(status(evaluate(pc, github, scorecard, now), "multilingual")).toBe("passed");
   });
 
-  it("reaches secure when everything passes", () => {
-    expect(evaluate(documented, github, scorecard, now).level).toBe("secure");
-  });
-
-  it("stays listed when the repo has no license file", () => {
-    const e = evaluate(documented, { ...github, hasLicense: false }, scorecard, now);
-    expect(status(e, "licenseFile")).toBe("missing");
-    expect(e.level).toBe("listed");
+  it("scores each area on its own", () => {
+    const e = evaluate(documented, github, { ...scorecard, bestPractices: 5 }, now);
+    expect(e.scores).toEqual({
+      documentation: { passed: 5, evaluated: 6 },
+      maintenance: { passed: 3, evaluated: 3 },
+      security: { passed: 4, evaluated: 4 },
+    });
+    expect(completeAreas(e)).toEqual(["maintenance", "security"]);
   });
 
   it("marks a commit 8 months old as missing", () => {
     const e = evaluate(documented, { ...github, lastCommit: "2026-04-01T00:00:00Z" }, scorecard, now);
     expect(status(e, "recentCommit")).toBe("missing");
-    expect(e.level).toBe("documented");
+    expect(e.scores.maintenance).toEqual({ passed: 2, evaluated: 3 });
   });
 
-  it("bonus does not raise the level", () => {
-    const pc = { ...documented, maintenance: { type: "internal" } } as unknown as PubliccodeYml;
-    const e = evaluate(pc, github, { ...scorecard, bestPractices: 5 }, now);
-    expect(status(e, "bestPracticesBadge")).toBe("passed");
-    expect(e.level).toBe("listed");
+  it("leaves unevaluated criteria out of the score", () => {
+    const e = evaluate(documented, { ...github, hasDependencyBot: true }, undefined, now);
+    expect(e.scores.security).toEqual({ passed: 2, evaluated: 2 });
   });
 
-  it("decides GitLab repos on publiccode.yml criteria only", () => {
+  it("scores maintenance 0 for an archived repo", () => {
+    const e = evaluate(documented, { ...github, isArchived: true }, scorecard, now);
+    expect(e.archived).toBe(true);
+    expect(e.scores.maintenance).toEqual({ passed: 0, evaluated: 3 });
+    expect(completeAreas(e)).not.toContain("maintenance");
+  });
+
+  it("scores GitLab repos on publiccode.yml criteria only", () => {
     const e = evaluate(documented, undefined, undefined, now);
     expect(status(e, "contributing")).toBe("notEvaluated");
-    expect(status(e, "scorecardScore")).toBe("notEvaluated");
-    expect(e.level).toBe("maintained"); // secure has no passed criterion
-  });
-
-  it("holds a GitHub repo at listed when its GitHub data is missing", () => {
-    const e = evaluate(documented, undefined, scorecard, now, true);
-    expect(status(e, "notArchived")).toBe("notEvaluated");
-    expect(e.level).toBe("listed");
-    expect(e.checkedAt).toBeUndefined();
-  });
-
-  it("keeps the previous level when GitHub data is missing", () => {
-    const e = evaluate(documented, undefined, scorecard, now, true, {
-      level: "secure",
-      checkedAt: "2026-11-28T00:00:00Z",
+    expect(e.scores).toEqual({
+      documentation: { passed: 3, evaluated: 4 },
+      maintenance: { passed: 1, evaluated: 1 },
     });
-    expect(e).toMatchObject({ level: "secure", carried: true, checkedAt: "2026-11-28T00:00:00Z" });
-    // capped by the checks that did run
-    const capped = evaluate(
-      { ...documented, maintenance: { type: "none", contacts: [{ name: "A" }] } } as unknown as PubliccodeYml,
-      undefined, scorecard, now, true, { level: "secure", checkedAt: "2026-11-28T00:00:00Z" },
-    );
-    expect(capped.level).toBe("documented");
-  });
-
-  it("drops a previous level older than 7 days", () => {
-    const e = evaluate(documented, undefined, scorecard, now, true, {
-      level: "maintained",
-      checkedAt: "2026-11-20T00:00:00Z",
-    });
-    expect(e.level).toBe("listed");
-    expect(e.carried).toBeUndefined();
-  });
-
-  it("stamps a fully checked evaluation with the build time", () => {
-    expect(evaluate(documented, github, scorecard, now, true).checkedAt).toBe(now.toISOString());
+    expect(e.checkedAt).toBe(now.toISOString());
   });
 
   it("treats inconclusive Scorecard checks (-1) as not evaluated", () => {
     const e = evaluate(documented, undefined, { ...scorecard, dependencyUpdateTool: -1 }, now);
     expect(status(e, "dependencyUpdateTool")).toBe("notEvaluated");
-    expect(e.level).toBe("secure");
-  });
-
-  it("passes dependency updates from a bot config without Scorecard", () => {
-    const e = evaluate(documented, { ...github, hasDependencyBot: true }, undefined, now);
-    expect(status(e, "dependencyUpdateTool")).toBe("passed");
-    expect(e.level).toBe("secure");
   });
 
   it("marks dependency updates missing when GitHub finds no bot and Scorecard has no data", () => {
-    const e = evaluate(documented, github, undefined, now);
-    expect(status(e, "dependencyUpdateTool")).toBe("missing");
-    expect(e.level).toBe("maintained");
+    expect(status(evaluate(documented, github, undefined, now), "dependencyUpdateTool")).toBe("missing");
   });
 
-  it("stops at a gap in a lower level", () => {
-    const pc = { ...documented, description: { de: { screenshots: ["a.png"] } } } as unknown as PubliccodeYml;
-    expect(evaluate(pc, github, scorecard, now).level).toBe("listed");
+  it("does not check areas of a GitHub repo whose GitHub data is missing", () => {
+    const e = evaluate(documented, undefined, scorecard, now, true);
+    expect(e.scores).toEqual({});
+    expect(e.checkedAt).toBeUndefined();
   });
 
-  it("maintenance type none blocks maintained", () => {
-    const pc = { ...documented, maintenance: { type: "none", contacts: [{ name: "A" }] } } as unknown as PubliccodeYml;
-    const e = evaluate(pc, github, scorecard, now);
-    expect(e.level).toBe("documented");
-    expect(nextLevel(e)).toEqual({ level: "maintained", missing: 1 });
+  it("reuses fresh GitHub results when GitHub data is missing", () => {
+    const e = evaluate(documented, undefined, { ...scorecard, score: 3 }, now, true, { checkedAt: recent, criteria: stored });
+    expect(e).toMatchObject({ carried: true, checkedAt: recent });
+    expect(status(e, "recentCommit")).toBe("missing");
+    expect(status(e, "scorecardScore")).toBe("missing");
+    expect(e.scores.maintenance).toEqual({ passed: 2, evaluated: 3 });
   });
 
-  it("has no next level at the top", () => {
-    expect(nextLevel(evaluate(documented, github, scorecard, now))).toBeUndefined();
+  it("drops GitHub results older than 7 days", () => {
+    const e = evaluate(documented, undefined, scorecard, now, true, { checkedAt: "2026-11-20T00:00:00Z", criteria: stored });
+    expect(e.scores).toEqual({});
+    expect(e.carried).toBeUndefined();
+  });
+
+  it("stamps a fully checked evaluation with the build time", () => {
+    expect(evaluate(documented, github, scorecard, now, true).checkedAt).toBe(now.toISOString());
   });
 });
 
@@ -197,23 +183,24 @@ describe("fetchGithubData", () => {
   });
 });
 
-describe("fetchPreviousLevels", () => {
+describe("fetchPreviousResults", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("keeps only well-formed entries", async () => {
+  it("keeps only well-formed entries and known criteria", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({
-      "https://github.com/swiss/a": { level: "maintained", checkedAt: "2026-11-28T00:00:00Z" },
-      "https://github.com/swiss/b": { level: "<script>", checkedAt: "2026-11-28T00:00:00Z" },
-      "https://github.com/swiss/c": { level: "secure", checkedAt: "soon" },
+      "https://github.com/swiss/a": { checkedAt: recent, criteria: { notArchived: "passed", recentCommit: "<script>", evil: "passed" } },
+      "https://github.com/swiss/b": { checkedAt: recent, criteria: null },
+      "https://github.com/swiss/c": { checkedAt: "soon", criteria: {} },
       "https://github.com/swiss/d": null,
     })));
-    const result = await fetchPreviousLevels("https://example.org");
+    const result = await fetchPreviousResults("https://example.org");
     expect([...result.keys()]).toEqual(["https://github.com/swiss/a"]);
+    expect(result.get("https://github.com/swiss/a")?.criteria).toEqual({ notArchived: "passed" });
   });
 
   it("returns nothing on 404", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 404 })));
-    expect((await fetchPreviousLevels("https://example.org")).size).toBe(0);
+    expect((await fetchPreviousResults("https://example.org")).size).toBe(0);
   });
 });
 
@@ -247,9 +234,16 @@ describe("fetchScorecard", () => {
 });
 
 describe("renderBadge", () => {
-  it("renders an SVG with the level name", () => {
-    const svg = renderBadge("maintained");
+  it("renders the area and score", () => {
+    const svg = renderBadge("security", { passed: 3, evaluated: 4 });
     expect(svg.startsWith("<svg")).toBe(true);
-    expect(svg).toContain(">Maintained</text>");
+    expect(svg).toContain(">Security 3/4</text>");
+    expect(svg).toContain("#2563eb");
+  });
+
+  it("renders not checked in gray", () => {
+    const svg = renderBadge("maintenance");
+    expect(svg).toContain(">Maintenance not checked</text>");
+    expect(svg).toContain("#6b7280");
   });
 });

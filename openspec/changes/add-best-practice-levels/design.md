@@ -25,34 +25,38 @@ Per repo: `isArchived`, `defaultBranchRef.target.committedDate`, `contributingGu
 *Alternative:* REST with about 4 calls per repo. Rejected: more calls and rate limits.
 
 **3. Scorecard via `GET https://api.securityscorecards.dev/projects/github.com/{owner}/{repo}`.**
-Use the overall `score`, the `Dependency-Update-Tool` check (passed when score is 10) and `CII-Best-Practices` (bonus, passed when score > 0). A 404 (repo not in the Scorecard dataset), a timeout or an error means not evaluated. Requests run with a small concurrency limit and a per-request timeout. The `Vulnerabilities` check is read neither into the result nor into the UI (spec: no vulnerability details).
+Use the overall `score`, the `Dependency-Update-Tool` check (passed when score is 10) and `CII-Best-Practices` (Security, passed when score > 0). A 404 (repo not in the Scorecard dataset), a timeout or an error means not evaluated. Requests run with a small concurrency limit and a per-request timeout. The `Vulnerabilities` check is read neither into the result nor into the UI (spec: no vulnerability details).
 
-**4. One pure function for levels.**
-`evaluate(software, githubData?, scorecard?) -> { criteria: {id, level, status}[], level }` lives in a new `client/src/lib/bestPractices.ts`, with a memoized `getBestPractices()` that mirrors `getSoftwares()` and returns a map keyed by software URL. The level rule (spec "Level computation") lives only here and is unit-tested with vitest. Fetch code and rule logic are separate, so the tests need no network.
+**4. One pure function for scores.**
+`evaluate(software, githubData?, scorecard?, now, onGithub, previous?) -> { criteria: {id, area, status}[], scores: Record<Area, {passed, evaluated} | undefined>, archived, checkedAt?, carried? }` lives in `client/src/lib/bestPractices.ts`, with a memoized `getBestPractices()` that mirrors `getSoftwares()` and returns a map keyed by software URL. `scores[area]` is undefined when the area is not checked. The score rules (spec "Score per area", "Archived repository", "Not evaluated criteria") live only here and are unit-tested with vitest. Fetch code and rule logic are separate, so the tests need no network. The cumulative ladder, `nextLevel` and the bonus category are removed.
 
-**5. Only `level` goes into `CatalogSoftware`.**
-The full criteria list is used only on the detail page, so island props stay small.
+**5. Only complete areas go into `CatalogSoftware`.**
+`completeAreas: Area[]` (all evaluated criteria passed, at least one evaluated). The full criteria list is used only on the best-practices page, so island props stay small.
 
-**6. Badge as a static endpoint `client/src/pages/badges/[id].svg.ts`.**
-`getStaticPaths` over the softwares, returning a hand-written two-part SVG (label "Swiss OSS Catalog", value = level name, one colour per level). No dependency. Badge text is English so it reads the same in any README. The UI shows localized level names. Snippet: `[![Swiss OSS Catalog](<SITE_URL>/badges/<id>.svg)](<SITE_URL>/de/softwares/<id>)`.
+**6. One badge per area as a static endpoint `client/src/pages/badges/[id]/[area].svg.ts`.**
+`getStaticPaths` over softwares x areas, returning a hand-written two-part SVG: label "Swiss OSS Catalog", value "<Area> N/M" or "<Area> not checked". Colour by score: green when complete, blue when partial, gray when 0 or not checked. No dependency. Badge text is English so it reads the same in any README. The UI shows localized area names. Snippet per area: `[![Swiss OSS Catalog <Area>](<SITE_URL>/badges/<id>/<area>.svg)](<SITE_URL>/de/softwares/<id>/best-practices)`. The old `/badges/<id>.svg` is removed; it was never released.
+
+**6a. Fallback stores criteria results, not scores.**
+`/best-practices.json` holds per software URL `{ checkedAt, criteria: { <id>: status } }`. When a GitHub repo has no GitHub data, `evaluate` replaces the status of each GitHub-sourced criterion with the stored one if `checkedAt` is at most 7 days old, and sets `carried`. Scores are then computed as usual, so criteria that did run (publiccode.yml, Scorecard) always use fresh data. Without fresh stored results, every area containing a GitHub criterion (all three today) is not checked. Storing statuses instead of scores avoids a separate capping rule.
 
 **7. Guidance links per criterion are stored next to the criterion definition.**
 Targets are stable external docs: publiccode.yml docs, GitHub docs for SECURITY.md and CONTRIBUTING, Scorecard check docs, and the Scorecard GitHub Action. Link texts are localized via `client/src/i18n`.
 
 **UI components (Swiss design system):**
-- Level on card and detail page: **Badge** (`badge badge--sm` with a colour modifier per level, e.g. `badge--gray` Listed, `badge--blue` Documented, `badge--indigo` Maintained, `badge--green` Secure practices). The same pattern is already used in `OrganisationTypeFilter.tsx`. Cards omit the badge for Listed: every entry has that level, so on a card it adds no information.
-- Criteria checklist grouped by level: one `h3` plus a plain list per level, without an Accordion. The Accordion needs the design system's JS toggle script, which isn't bundled. A flat list is short enough here.
-- Status per criterion: design-system **icons** `Checkmark` (passed) and `Cancel` (missing), with path data copied from `app/assets/icons/`. Not evaluated gets an empty icon slot, and the status is also written as text.
-- "Next level" hint: **Notification** (`notification notification--info`, no close button) above the checklist.
-- Badge snippet: plain `<pre><code>` inside the detail section. The design system has no code-snippet component; check its source before implementing.
+- Complete areas on cards: **Badge** (`badge badge--sm`, one colour modifier per area, e.g. `badge--blue` Documentation, `badge--indigo` Maintenance, `badge--green` Security). Same pattern as `OrganisationTypeFilter.tsx`.
+- Best-practices page: one `h3` per area with the score ("3 of 4", plus "1 not checked" when relevant), followed by a plain list of its criteria, without an Accordion. The Accordion needs the design system's JS toggle script, which isn't bundled.
+- Status per criterion: design-system **icons** `Checkmark` (passed) and `Cancel` (missing), path data copied from `app/assets/icons/`. Not evaluated gets an empty icon slot, and the status is also written as text.
+- Archived and carried-over notes: **Notification** (`notification notification--info` with icon, no close button) above the checklist.
+- Badge snippets: plain `<pre><code>` per area. The design system has no code-snippet component.
 
 ## Risks / Trade-offs
 
-- [Many small gov repos are not in the Scorecard dataset, so they can't reach Secure practices] -> Their guidance link points to the Scorecard GitHub Action, which publishes results to the API. That makes the gap a nudge in itself.
-- [Level flaps when an API is down during one build] -> Each build publishes `/best-practices.json` (level and `checkedAt` per software URL). When GitHub data is missing, the next build reuses that level if it is at most 7 days old, capped by the criteria that did run, and the checklist page shows a note with the check date. Older or no entry: Listed. So a failure never raises a level (e.g. an archived repo shown as Maintained), and a broken token cannot freeze levels for more than 7 days. Failures are logged as warnings.
+- [Many small gov repos are not in the Scorecard dataset, so two Security criteria stay not checked] -> Their guidance link points to the Scorecard GitHub Action, which publishes results to the API. That makes the gap a nudge in itself.
+- [Score flaps or inflates when an API is down during one build] -> Counting only evaluated criteria would turn a GitHub outage into "Maintenance 1/1". Decision 6a reuses stored GitHub results for up to 7 days and otherwise shows "not checked", so a failure never raises a score and a broken token cannot freeze results for more than 7 days. Failures are logged as warnings.
+- [Few checked criteria give coarse scores, e.g. Security "1 of 1"] -> The "N not checked" hint is shown next to every score on the page; badges show only N/M to stay short.
 - [Build time grows] -> Bounded by the concurrency limit and per-request timeouts (about 5 s each). Expected to add a few seconds.
 - [Gaming the criteria] -> Criteria were chosen so that gaming them still improves the project (adding SECURITY.md, enabling Renovate).
-- [Local builds without a token show most criteria as not evaluated and reuse the deployed levels] -> Documented in README; set `GITHUB_TOKEN` locally to see real data.
+- [Local builds without a token reuse the deployed results or show "not checked"] -> Documented in README; set `GITHUB_TOKEN` locally to see real data.
 
 ## Migration Plan
 
@@ -60,4 +64,4 @@ Add `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the build step env. Nothing e
 
 ## Open Questions
 
-- Exact colour per level and icon names, to settle when copying markup from the design-system source.
+- Exact colour per area, to settle when copying markup from the design-system source.
