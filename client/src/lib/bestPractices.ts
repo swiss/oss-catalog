@@ -1,10 +1,10 @@
 import { load } from "js-yaml";
 import { parseRepoUrl } from "@/lib/repoUrl";
 import { getSoftwares, type PubliccodeYml } from "@/lib/software";
+import type { useTranslations } from "@/i18n/utils";
 
-export type Level = "listed" | "documented" | "maintained" | "secure";
+export type Area = "documentation" | "maintenance" | "security";
 export type CriterionStatus = "passed" | "missing" | "notEvaluated";
-type CriterionLevel = Exclude<Level, "listed"> | "bonus";
 
 export type GithubData = {
   isArchived: boolean;
@@ -24,35 +24,39 @@ export type ScorecardData = {
 
 export type CriterionResult = {
   id: string;
-  level: CriterionLevel;
+  area: Area;
   status: CriterionStatus;
   guideUrl: string;
 };
 
+/** Passed of evaluated criteria; evaluated is always at least 1. */
+export type Score = { passed: number; evaluated: number };
+
 export type Evaluation = {
-  level: Level;
   criteria: CriterionResult[];
-  /** When the level was last decided with full data; unset when it was never checked. */
+  /** Unset for an area that is not checked. */
+  scores: Partial<Record<Area, Score>>;
+  archived: boolean;
+  /** When the GitHub criteria were last checked; unset when they never were. */
   checkedAt?: string;
-  /** The level comes from a previous build because GitHub data was missing. */
+  /** GitHub criteria come from a previous build because GitHub data was missing. */
   carried?: boolean;
 };
 
 /** Published at /best-practices.json, read back by the next build. */
-export type PreviousLevel = { level: Level; checkedAt: string };
+export type PreviousResult = {
+  checkedAt: string;
+  criteria: Record<string, CriterionStatus>;
+};
 
-export const LEVELS: Exclude<Level, "listed">[] = [
-  "documented",
-  "maintained",
-  "secure",
-];
+export const AREAS: Area[] = ["documentation", "maintenance", "security"];
+const STATUSES: CriterionStatus[] = ["passed", "missing", "notEvaluated"];
 
 const PUBLICCODE_DOCS = "https://yml.publiccode.tools/schema.core.html";
 const SCORECARD_CHECKS =
   "https://github.com/ossf/scorecard/blob/main/docs/checks.md";
 const SIX_MONTHS_MS = 183 * 24 * 60 * 60 * 1000;
 const KEEP_PREVIOUS_MS = 7 * 24 * 60 * 60 * 1000;
-const ALL_LEVELS: Level[] = ["listed", ...LEVELS];
 
 type Input = {
   publiccode: PubliccodeYml;
@@ -78,13 +82,15 @@ function descriptionLanguages(publiccode: PubliccodeYml): Set<string> {
 
 const CRITERIA: {
   id: string;
-  level: CriterionLevel;
+  area: Area;
+  /** Reads GitHub data, so it falls back to the previous build when that is missing. */
+  github?: true;
   guideUrl: string;
   check: (input: Input) => boolean | undefined;
 }[] = [
   {
     id: "multilingual",
-    level: "documented",
+    area: "documentation",
     guideUrl: PUBLICCODE_DOCS,
     check: ({ publiccode }) =>
       ["de", "fr", "it", "en"].filter((l) =>
@@ -93,7 +99,7 @@ const CRITERIA: {
   },
   {
     id: "screenshots",
-    level: "documented",
+    area: "documentation",
     guideUrl: PUBLICCODE_DOCS,
     check: ({ publiccode }) =>
       Object.values(publiccode.description ?? {}).some(
@@ -102,7 +108,7 @@ const CRITERIA: {
   },
   {
     id: "contact",
-    level: "documented",
+    area: "documentation",
     guideUrl: PUBLICCODE_DOCS,
     check: ({ publiccode }) =>
       (publiccode.maintenance?.contacts?.length ?? 0) > 0 ||
@@ -110,14 +116,16 @@ const CRITERIA: {
   },
   {
     id: "contributing",
-    level: "documented",
+    area: "documentation",
+    github: true,
     guideUrl:
       "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors",
     check: ({ github }) => github?.hasContributing,
   },
   {
     id: "licenseFile",
-    level: "documented",
+    area: "documentation",
+    github: true,
     guideUrl:
       "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-a-license-to-a-repository",
     // publiccode.yml always declares a license; this checks the repo actually ships one.
@@ -125,21 +133,23 @@ const CRITERIA: {
   },
   {
     id: "maintenanceType",
-    level: "maintained",
+    area: "maintenance",
     guideUrl: PUBLICCODE_DOCS,
     check: ({ publiccode }) =>
       !!publiccode.maintenance?.type && publiccode.maintenance.type !== "none",
   },
   {
     id: "notArchived",
-    level: "maintained",
+    area: "maintenance",
+    github: true,
     guideUrl:
       "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories#unarchiving-a-repository",
     check: ({ github }) => github && !github.isArchived,
   },
   {
     id: "recentCommit",
-    level: "maintained",
+    area: "maintenance",
+    github: true,
     guideUrl: `${SCORECARD_CHECKS}#maintained`,
     check: ({ github, now }) =>
       github &&
@@ -148,21 +158,23 @@ const CRITERIA: {
   },
   {
     id: "securityPolicy",
-    level: "maintained",
+    area: "security",
+    github: true,
     guideUrl:
       "https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository",
     check: ({ github }) => github?.hasSecurityPolicy,
   },
   {
     id: "scorecardScore",
-    level: "secure",
+    area: "security",
     // The Scorecard action also publishes results, so unscored repos get one.
     guideUrl: "https://github.com/ossf/scorecard-action",
     check: ({ scorecard }) => checkScore(scorecard?.score, (s) => s >= 7),
   },
   {
     id: "dependencyUpdateTool",
-    level: "secure",
+    area: "security",
+    github: true,
     guideUrl: `${SCORECARD_CHECKS}#dependency-update-tool`,
     // A Dependabot/Renovate config file on GitHub, or Scorecard's check, is enough.
     check: ({ github, scorecard }) => {
@@ -176,14 +188,14 @@ const CRITERIA: {
   },
   {
     id: "bestPracticesBadge",
-    level: "bonus",
+    area: "security",
     guideUrl: "https://www.bestpractices.dev",
     check: ({ scorecard }) =>
       checkScore(scorecard?.bestPractices, (s) => s > 0),
   },
   {
     id: "allLanguages",
-    level: "bonus",
+    area: "documentation",
     guideUrl: PUBLICCODE_DOCS,
     check: ({ publiccode }) =>
       ["de", "fr", "it", "en"].every((l) =>
@@ -198,58 +210,62 @@ export function evaluate(
   scorecard?: ScorecardData,
   now = new Date(),
   onGithub = false,
-  previous?: PreviousLevel,
+  previous?: PreviousResult,
 ): Evaluation {
   const input = { publiccode, github, scorecard, now };
-  const criteria = CRITERIA.map(({ id, level, guideUrl, check }) => ({
+  // GitHub repo without GitHub data (API error, no token, renamed repo): reuse the
+  // GitHub results of the last check for up to 7 days, else its areas are not checked.
+  const missingGithub = onGithub && !github;
+  const fresh =
+    missingGithub &&
+    previous &&
+    now.getTime() - Date.parse(previous.checkedAt) <= KEEP_PREVIOUS_MS
+      ? previous
+      : undefined;
+  const criteria = CRITERIA.map(({ id, area, github: fromGithub, guideUrl, check }) => ({
     id,
-    level,
+    area,
     guideUrl,
-    status: passedIf(check(input)),
+    status:
+      (fromGithub && fresh?.criteria[id]) || passedIf(check(input)),
   }));
 
-  let level: Level = "listed";
-  for (const candidate of LEVELS) {
-    const own = criteria.filter((c) => c.level === candidate);
-    // Not evaluated never blocks, but a level is never reached on unevaluated criteria alone.
-    if (own.some((c) => c.status === "missing")) break;
-    if (!own.some((c) => c.status === "passed")) break;
-    level = candidate;
+  const archived = criteria.some(
+    (c) => c.id === "notArchived" && c.status === "missing",
+  );
+  const scores: Partial<Record<Area, Score>> = {};
+  for (const area of AREAS) {
+    const own = criteria.filter((c) => c.area === area);
+    if (missingGithub && !fresh && CRITERIA.some((c) => c.area === area && c.github)) continue;
+    const evaluated = own.filter((c) => c.status !== "notEvaluated").length;
+    if (evaluated === 0) continue;
+    const passed =
+      area === "maintenance" && archived
+        ? 0
+        : own.filter((c) => c.status === "passed").length;
+    scores[area] = { passed, evaluated };
   }
 
-  // GitHub repo without GitHub data (API error, no token, renamed repo): its level
-  // must never rise on unchecked criteria. Keep the last checked level for up to
-  // 7 days, capped by the criteria that did run; after that, or without one, listed.
-  if (onGithub && !github) {
-    const fresh =
-      previous &&
-      now.getTime() - Date.parse(previous.checkedAt) <= KEEP_PREVIOUS_MS;
-    if (!fresh) return { level: "listed", criteria };
-    const lower = Math.min(
-      ALL_LEVELS.indexOf(level),
-      ALL_LEVELS.indexOf(previous.level),
-    );
-    return {
-      level: ALL_LEVELS[lower],
-      criteria,
-      checkedAt: previous.checkedAt,
-      carried: true,
-    };
+  if (missingGithub) {
+    return fresh
+      ? { criteria, scores, archived, checkedAt: fresh.checkedAt, carried: true }
+      : { criteria, scores, archived };
   }
-  return { level, criteria, checkedAt: now.toISOString() };
+  return { criteria, scores, archived, checkedAt: now.toISOString() };
 }
 
-/** Missing criteria of the level above, or undefined at the top level. */
-export function nextLevel(
-  evaluation: Evaluation,
-): { level: Level; missing: number } | undefined {
-  const next = LEVELS[LEVELS.indexOf(evaluation.level as never) + 1];
-  if (!next) return undefined;
-  const missing = evaluation.criteria.filter(
-    (c) => c.level === next && c.status === "missing",
-  ).length;
-  return { level: next, missing };
-}
+/** Localized "3 of 4", or "not checked" for an unchecked area. */
+export const scoreText = (
+  t: ReturnType<typeof useTranslations>,
+  score?: Score,
+) =>
+  score
+    ? t("bestPractices.score", { ...score })
+    : t("bestPractices.areaNotChecked");
+
+/** Areas where every evaluated criterion passed. */
+export const completeAreas = ({ scores }: Evaluation): Area[] =>
+  AREAS.filter((a) => scores[a] && scores[a].passed === scores[a].evaluated);
 
 type Repo = { owner: string; repo: string };
 const repoKey = ({ owner, repo }: Repo) => `${owner}/${repo}`.toLowerCase();
@@ -394,30 +410,36 @@ export function getBestPractices(): Promise<Map<string, Evaluation>> {
   return (bestPractices ??= computeBestPractices());
 }
 
-/** Levels of the deployed site; empty on first deploy or any error. */
-export async function fetchPreviousLevels(
+/** Results of the deployed site; empty on first deploy or any error. */
+export async function fetchPreviousResults(
   site: string | undefined,
-): Promise<Map<string, PreviousLevel>> {
-  const result = new Map<string, PreviousLevel>();
+): Promise<Map<string, PreviousResult>> {
+  const result = new Map<string, PreviousResult>();
   if (!site) return result;
   try {
     const response = await fetch(new URL("/best-practices.json", site), {
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return result;
-    const data: Record<string, PreviousLevel> = await response.json();
-    // Remote data: only keep well-formed entries.
+    const data: Record<string, PreviousResult> = await response.json();
+    // Remote data: only keep well-formed entries and known criteria.
     for (const [url, entry] of Object.entries(data)) {
       if (
-        ALL_LEVELS.includes(entry?.level) &&
-        typeof entry.checkedAt === "string" &&
-        !Number.isNaN(Date.parse(entry.checkedAt))
-      ) {
-        result.set(url, { level: entry.level, checkedAt: entry.checkedAt });
+        typeof entry?.checkedAt !== "string" ||
+        Number.isNaN(Date.parse(entry.checkedAt)) ||
+        typeof entry.criteria !== "object" ||
+        entry.criteria === null
+      )
+        continue;
+      const criteria: Record<string, CriterionStatus> = {};
+      for (const { id } of CRITERIA) {
+        const status = entry.criteria[id];
+        if (STATUSES.includes(status)) criteria[id] = status;
       }
+      result.set(url, { checkedAt: entry.checkedAt, criteria });
     }
   } catch (error) {
-    console.warn(`Previous best-practice levels: ${error}`);
+    console.warn(`Previous best-practice results: ${error}`);
   }
   return result;
 }
@@ -434,7 +456,7 @@ async function computeBestPractices(): Promise<Map<string, Evaluation>> {
     // process.env, not import.meta.env: Vite only exposes vars from client/.env files
     fetchGithubData(repos, process.env.GITHUB_TOKEN),
     fetchScorecards(repos),
-    fetchPreviousLevels(import.meta.env.SITE),
+    fetchPreviousResults(import.meta.env.SITE),
   ]);
 
   return new Map(
@@ -456,25 +478,23 @@ async function computeBestPractices(): Promise<Map<string, Evaluation>> {
   );
 }
 
-const BADGE_TEXT: Record<Level, string> = {
-  listed: "Listed",
-  documented: "Documented",
-  maintained: "Maintained",
-  secure: "Secure practices",
-};
-const BADGE_COLOR: Record<Level, string> = {
-  listed: "#6b7280",
-  documented: "#2563eb",
-  maintained: "#4f46e5",
-  secure: "#16a34a",
+const AREA_NAME: Record<Area, string> = {
+  documentation: "Documentation",
+  maintenance: "Maintenance",
+  security: "Security",
 };
 
 /** shields.io-style two-part badge; text width is estimated (about 7 px per char at 11 px). */
-export function renderBadge(level: Level): string {
+export function renderBadge(area: Area, score?: Score): string {
   const label = "Swiss OSS Catalog";
-  const value = BADGE_TEXT[level];
+  const value = `${AREA_NAME[area]} ${score ? `${score.passed}/${score.evaluated}` : "not checked"}`;
+  const color = !score?.passed
+    ? "#6b7280"
+    : score.passed === score.evaluated
+      ? "#16a34a"
+      : "#2563eb";
   const lw = label.length * 7 + 10;
   const vw = value.length * 7 + 10;
   const w = lw + vw;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${label}: ${value}"><title>${label}: ${value}</title><rect width="${lw}" height="20" fill="#555"/><rect x="${lw}" width="${vw}" height="20" fill="${BADGE_COLOR[level]}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${lw / 2}" y="14">${label}</text><text x="${lw + vw / 2}" y="14">${value}</text></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${label}: ${value}"><title>${label}: ${value}</title><rect width="${lw}" height="20" fill="#555"/><rect x="${lw}" width="${vw}" height="20" fill="${color}"/><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="${lw / 2}" y="14">${label}</text><text x="${lw + vw / 2}" y="14">${value}</text></g></svg>`;
 }

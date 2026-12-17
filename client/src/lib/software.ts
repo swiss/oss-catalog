@@ -1,5 +1,5 @@
 import { type Lang, resolveLanguage } from "@/i18n/utils";
-import type { Level } from "@/lib/bestPractices";
+import type { Area } from "@/lib/bestPractices";
 
 // One download per build: every page and route calls this.
 // shortcut: `astro dev` keeps the first result until restart, fine while the data changes only via the crawler.
@@ -45,7 +45,7 @@ export type Software = {
 
 /** Catalog page entry: the raw yml is dropped because island props are written into the page. */
 export type CatalogSoftware = Omit<Software, "publiccodeYml"> & {
-  level?: Level;
+  completeAreas?: Area[];
 };
 
 export type PubliccodeYml = {

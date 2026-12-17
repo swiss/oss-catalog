@@ -1,26 +1,24 @@
 ---
 import Notification from "./Notification.astro";
 import { type Lang, useTranslations } from "../i18n/utils";
-import {
-  LEVELS,
-  type Evaluation,
-  nextLevel,
-  renderBadge,
-} from "../lib/bestPractices";
+import { AREAS, type Evaluation, scoreText } from "../lib/bestPractices";
 
 interface Props {
   evaluation: Evaluation;
-  badgeUrl: URL;
+  /** Ends with a slash; the area badges live below it. */
+  badgeBaseUrl: URL;
 }
 
-const { evaluation, badgeUrl } = Astro.props;
+const { evaluation, badgeBaseUrl } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 
-const upcoming = nextLevel(evaluation);
-// The README badge links back to this page
+// The README badges link back to this page
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
-const badgeSnippet = `[![Swiss OSS Catalog](${badgeUrl})](${pageUrl})`;
+const snippets = AREAS.map(
+  (area) =>
+    `[![Swiss OSS Catalog: ${area}](${new URL(`${area}.svg`, badgeBaseUrl)})](${pageUrl})`,
+).join("\n");
 // Design-system icon app/assets/icons/CheckmarkBold.svg
 const CHECKMARK_BOLD =
   "M10.1781 18.0825L10.5317 18.4359L10.8852 18.0825L20.7982 8.17046L21.1518 7.81691L20.7982 7.46334L20.2672 6.93234L19.9136 6.57876L19.5601 6.93235L10.5317 15.9617L6.50325 11.9324L6.14969 11.5787L5.7961 11.9323L5.2651 12.4633L4.91151 12.8169L5.26513 13.1705L10.1781 18.0825Z";
@@ -39,35 +37,33 @@ const ICON_PATH = {
       })}
     </Notification>
   )}
-  {upcoming && upcoming.missing > 0 && (
-    <Notification type="info">
-      {t("bestPractices.nextLevel", {
-        count: upcoming.missing,
-        level: t(`bestPractices.level.${upcoming.level}`),
-      })}
-    </Notification>
+  {evaluation.archived && (
+    <Notification type="info">{t("bestPractices.archived")}</Notification>
   )}
   {/* Column labels for the grid below; wrapper hides them on mobile, where the columns stack (cd-bund CSS beats Tailwind layers on .info-block itself) */}
   <div class="max-md:hidden">
     <div class="info-block pb-0!">
-      <p class="info-block__title mb-0!">{t("bestPractices.levelHeading")}</p>
+      <p class="info-block__title mb-0!">{t("bestPractices.areaHeading")}</p>
       <p class="info-block__title mb-0!">{t("bestPractices.criteriaHeading")}</p>
     </div>
   </div>
-  {[...LEVELS, "bonus" as const].map((level) => (
+  {AREAS.map((area) => {
+    const own = evaluation.criteria.filter((c) => c.area === area);
+    const notChecked = own.filter((c) => c.status === "notEvaluated").length;
+    return (
     <div class="info-block border-t">
-      <h2 class="info-block__title">
-        {level === "bonus" ? (
-          t("bestPractices.level.bonus")
-        ) : (
-          <Fragment set:html={renderBadge(level)} />
-        )}
-      </h2>
+      <div>
+        <h2 class="info-block__title mb-1!">{t(`bestPractices.area.${area}`)}</h2>
+        <p class="meta-info">
+          <span class="meta-info__item">{scoreText(t, evaluation.scores[area])}</span>
+          {evaluation.scores[area] && notChecked > 0 && (
+            <span class="meta-info__item">{t("bestPractices.notChecked", { count: notChecked })}</span>
+          )}
+        </p>
+      </div>
       <div class="vertical-spacing min-w-0">
-      {level === "bonus" && <p>{t("bestPractices.bonusHint")}</p>}
       <ul class="border border-border rounded-md">
-        {evaluation.criteria
-          .filter((c) => c.level === level)
+        {own
           .map((c) => (
             <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 border-t border-border first:border-t-0">
               <span class="flex w-5 shrink-0 justify-center" aria-hidden="true">
@@ -98,17 +94,18 @@ const ICON_PATH = {
       </ul>
       </div>
     </div>
-  ))}
+    );
+  })}
   <div class="info-block border-t">
     <h2 class="info-block__title">{t("bestPractices.badge")}</h2>
     <div class="vertical-spacing min-w-0">
       <div class="relative">
-        <pre class="whitespace-pre-wrap break-all pr-12"><code>{badgeSnippet}</code></pre>
+        <pre class="whitespace-pre-wrap break-all pr-12"><code>{snippets}</code></pre>
         <button
           type="button"
           class="btn btn--bare btn--sm btn--icon-only absolute top-0 right-0"
           title={t("bestPractices.copy")}
-          data-copy={badgeSnippet}
+          data-copy={snippets}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" class="icon icon--base icon--Duplicate btn__icon" data-icon="copy">
             <path d={ICON_PATH.copy} />

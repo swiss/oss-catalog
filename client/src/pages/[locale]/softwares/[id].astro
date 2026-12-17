@@ -9,7 +9,7 @@ import { load } from "js-yaml";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
-import { getBestPractices } from "@/lib/bestPractices";
+import { AREAS, getBestPractices, scoreText } from "@/lib/bestPractices";
 
 export async function getStaticPaths() {
   const softwares = await getSoftwares();
@@ -86,10 +86,12 @@ const bestPracticesUrl = getRelativeLocaleUrl(
     <div>
       <h1 class="h2">{softwareName}</h1>
       <a href={bestPracticesUrl} class="inline-flex flex-wrap items-center gap-x-4">
-        <img
-          src={`/badges/${hashUrl(software.url)}.svg`}
-          alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
-        />
+        {AREAS.map((area) => (
+          <img
+            src={`/badges/${hashUrl(software.url)}/${area}.svg`}
+            alt={`${t(`bestPractices.area.${area}`)}: ${scoreText(t, evaluation.scores[area])}`}
+          />
+        ))}
         {t("bestPractices.learnMore")}
       </a>
     </div>

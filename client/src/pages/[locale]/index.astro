@@ -7,7 +7,7 @@ import { load } from "js-yaml";
 import { getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import SearchFiltersIsland from "@/components/SearchFiltersIsland";
-import { getBestPractices } from "@/lib/bestPractices";
+import { completeAreas, getBestPractices } from "@/lib/bestPractices";
 
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
@@ -19,7 +19,7 @@ const bestPractices = await getBestPractices();
 
 softwares = rawSoftwares.map(({ publiccodeYml, ...software }) => ({
   ...software,
-  level: bestPractices.get(software.url)?.level,
+  completeAreas: completeAreas(bestPractices.get(software.url)!),
   publiccode: load(publiccodeYml) as PubliccodeYml,
 }));
 const organisationUris = softwares.map((s) => s.publiccode?.organisation?.uri);

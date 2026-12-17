@@ -180,9 +180,9 @@ API_BASEURL=https://oss-catalog-api.ocp.cloudscale.puzzle.ch/v1 pnpm scope:clien
 
 The dev server loads the data once, restart it to see newer crawler results.
 
-#### Best-practice levels
+#### Best practices
 
-Each software gets a level (Listed, Documented, Maintained, Secure practices) computed at build time from its publiccode.yml, the GitHub GraphQL API and the [OpenSSF Scorecard](https://securityscorecards.dev) API. The criteria are defined in `client/src/lib/bestPractices.ts`. Criteria that cannot be checked (GitLab repos, API errors) count as "not evaluated" and never block a level. Exception: if the GitHub data of a GitHub repo is missing, the build reuses the level from the deployed `/best-practices.json` (checked within the last 7 days, capped by the checks that did run, with a note on the checklist page), or else Listed. A failed API call never raises a level. Each software also gets a README badge at `/badges/<id>.svg`.
+Each software is scored at build time in three independent areas: Documentation, Maintenance and Security. A score is "N of M": passed criteria out of the criteria that could be checked. Data comes from its publiccode.yml, the GitHub GraphQL API and the [OpenSSF Scorecard](https://securityscorecards.dev) API; the criteria are defined in `client/src/lib/bestPractices.ts`. Criteria that cannot be checked (GitLab repos, API errors) are left out of the score; an area with no checked criterion shows "not checked". An archived repository always scores 0 in Maintenance. If the GitHub data of a GitHub repo is missing, the build reuses the GitHub results from the deployed `/best-practices.json` (checked within the last 7 days, with a note on the best-practices page); otherwise its areas show "not checked". A failed API call never raises a score. Each software gets one README badge per area at `/badges/<id>/<area>.svg` (`documentation`, `maintenance`, `security`).
 
 The GitHub criteria need a token, otherwise they show as "not evaluated" and GitHub repos fall back as described above. The client reads the same `GITHUB_TOKEN` from `.env` as the crawler (see [Preparation](#preparation)).
 

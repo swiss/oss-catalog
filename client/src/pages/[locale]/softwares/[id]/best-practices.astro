@@ -29,7 +29,7 @@ const { name, url, evaluation } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const detailUrl = getRelativeLocaleUrl(lang, `softwares/${hashUrl(url)}`);
-const badgeUrl = new URL(`/badges/${hashUrl(url)}.svg`, Astro.site);
+const badgeBaseUrl = new URL(`/badges/${hashUrl(url)}/`, Astro.site);
 ---
 
 <Layout title={`${name}: ${t("bestPractices.title")}`}>
@@ -51,13 +51,7 @@ const badgeUrl = new URL(`/badges/${hashUrl(url)}.svg`, Astro.site);
     </a>
   </div>
   <div class="container vertical-spacing">
-    <div>
-      <h1 class="h2">{name}</h1>
-      <img
-        src={badgeUrl.pathname}
-        alt={`${t("bestPractices.title")}: ${t(`bestPractices.level.${evaluation.level}`)}`}
-      />
-    </div>
-    <BestPractices evaluation={evaluation} badgeUrl={badgeUrl} />
+    <h1 class="h2">{name}</h1>
+    <BestPractices evaluation={evaluation} badgeBaseUrl={badgeBaseUrl} />
   </div>
 </Layout>
