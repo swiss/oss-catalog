@@ -5,7 +5,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import type { PubliccodeYml } from "@/lib/software";
 import { load } from "js-yaml";
-import { getSoftwares } from "@/lib/software";
+import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import { getBestPractices } from "@/lib/bestPractices";
 
@@ -16,10 +16,17 @@ export async function getStaticPaths() {
   return softwares.flatMap((software) => {
     // Every software has an evaluation: both come from getSoftwares()
     const evaluation = bestPractices.get(software.url)!;
-    const name = (load(software.publiccodeYml) as PubliccodeYml).name;
+    const publiccode = load(software.publiccodeYml) as PubliccodeYml;
     return Object.keys(locales).map((locale) => ({
       params: { locale, id: software.id },
-      props: { name, id: software.id, evaluation },
+      props: {
+        // Same name as the detail page
+        name:
+          getDescription(publiccode, locale as Lang)?.localisedName ??
+          publiccode.name,
+        id: software.id,
+        evaluation,
+      },
     }));
   });
 }
