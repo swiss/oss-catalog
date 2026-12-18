@@ -9,7 +9,7 @@
 
 - [x] 2.1 Add a GitHub GraphQL fetch (aliases, chunks of 50; `isArchived`, `defaultBranchRef.target.committedDate`, `contributingGuidelines`, `isSecurityPolicyEnabled`) using `GITHUB_TOKEN`, reusing `parseRepoUrl` to pick out GitHub repos. Any error, missing token or missing alias yields no data for that repo. Verify with a unit test that mocks `fetch` for success, an HTTP error and a missing alias.
 - [x] 2.2 Add a Scorecard fetch (`api.securityscorecards.dev`, concurrency limit, about 5 s timeout) that extracts only the overall score and `Dependency-Update-Tool`. 404 or error yields no data. Verify with a unit test that mocks `fetch` for 200, 404 and timeout, and asserts the `Vulnerabilities` check is not in the result.
-- [ ] 2.3 Add a memoized `getBestPractices()` (same pattern as `getSoftwares()`) returning a map from software URL to evaluation result. Verify `pnpm scope:client build` succeeds without `GITHUB_TOKEN` and with no network to the Scorecard API.
+- [x] 2.3 Add a memoized `getBestPractices()` (same pattern as `getSoftwares()`) returning a map from software URL to evaluation result. Verify `pnpm scope:client build` succeeds without `GITHUB_TOKEN` and with no network to the Scorecard API.
 
 ## 3. UI
 
@@ -24,9 +24,9 @@
 
 ## 5. Build and docs
 
-- [ ] 5.1 Pass `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the build step in `.github/workflows/build.yaml`. Verify the workflow YAML is valid and the next PR build shows evaluated GitHub criteria.
+- [x] 5.1 Pass `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the build step in `.github/workflows/build.yaml`. Verify the workflow YAML is valid and the next PR build shows evaluated GitHub criteria.
 - [x] 5.2 Update `README.md` ("Best-practice levels" section) to describe the three areas, "N of M" scores, the archived rule, the fallback and the per-area badge URLs. Verify a local build with the token shows real data.
-- [ ] 5.3 Integration check: run a full build against the production API and confirm that a GitLab entry, a Scorecard-covered GitHub entry, a GitHub entry not covered by Scorecard and an archived entry each show the expected scores, and that no vulnerability details appear anywhere.
+- [x] 5.3 Integration check: run a full build against the production API and confirm that a GitLab entry, a Scorecard-covered GitHub entry, a GitHub entry not covered by Scorecard and an archived entry each show the expected scores, and that no vulnerability details appear anywhere.
 
 ## 6. Robustness
 
