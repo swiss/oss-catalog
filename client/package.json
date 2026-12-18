@@ -9,8 +9,7 @@
     "astro": "astro",
     "typecheck": "astro check",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "legacy-ids": "node scripts/generate-legacy-ids.ts"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

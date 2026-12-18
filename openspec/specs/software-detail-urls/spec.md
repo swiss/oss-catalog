@@ -59,15 +59,15 @@ For every legacy hash recorded in the committed legacy ID map, `/<locale>/softwa
 - **WHEN** a user opens that hash URL
 - **THEN** the user ends up on the site's normal not-found page
 
-### Requirement: Legacy ID map is append-only
-The legacy ID map SHALL be generated from API data by a committed script. Rerunning the script SHALL add a hash for each current software that is not yet in the map, and SHALL NOT remove or change existing entries.
+### Requirement: Legacy ID map is frozen
+The legacy ID map SHALL contain the hash-based detail URLs that the site served before it switched to ID-based URLs, each mapped to its software ID. It was generated once at the switch and SHALL NOT be regenerated or changed afterwards.
 
-#### Scenario: Rerun keeps old entries
-- **GIVEN** the map contains hash `abc123` mapped to `<id>`, and that software's repository URL has since changed
-- **WHEN** the script is rerun
-- **THEN** `abc123` is still mapped to `<id>`, and the hash of the new URL is added for `<id>`
+#### Scenario: Software added after the switch
+- **GIVEN** a software is added to the catalog after the switch
+- **WHEN** the site is rebuilt
+- **THEN** the legacy ID map is unchanged and the software has no hash-based URL
 
-#### Scenario: Hash collision
-- **GIVEN** a newly computed hash already exists in the map with a different ID
-- **WHEN** the script is rerun
-- **THEN** the script fails with an error naming both IDs and leaves the map file unchanged
+#### Scenario: Repository moves after the switch
+- **GIVEN** a software in the legacy ID map whose repository URL changes later
+- **WHEN** a user opens its old hash URL
+- **THEN** they are redirected to the software's ID-based detail page
