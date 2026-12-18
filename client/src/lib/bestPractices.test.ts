@@ -33,7 +33,6 @@ const github: GithubData = {
 const scorecard: ScorecardData = {
   score: 7.5,
   dependencyUpdateTool: 10,
-  bestPractices: 0,
 };
 
 const status = (e: ReturnType<typeof evaluate>, id: string) =>
@@ -63,11 +62,11 @@ describe("evaluate", () => {
   });
 
   it("scores each area on its own", () => {
-    const e = evaluate(documented, github, { ...scorecard, bestPractices: 5 }, now);
+    const e = evaluate(documented, github, scorecard, now);
     expect(e.scores).toEqual({
       documentation: { passed: 5, evaluated: 6 },
       maintenance: { passed: 3, evaluated: 3 },
-      security: { passed: 4, evaluated: 4 },
+      security: { passed: 3, evaluated: 3 },
     });
     expect(completeAreas(e)).toEqual(["maintenance", "security"]);
   });
@@ -213,12 +212,11 @@ describe("fetchScorecard", () => {
       score: 6.1,
       checks: [
         { name: "Dependency-Update-Tool", score: 10 },
-        { name: "CII-Best-Practices", score: 0 },
         { name: "Vulnerabilities", score: 3 },
       ],
     })));
     const data = await fetchScorecard(repo);
-    expect(data).toEqual({ score: 6.1, dependencyUpdateTool: 10, bestPractices: 0 });
+    expect(data).toEqual({ score: 6.1, dependencyUpdateTool: 10 });
     expect(JSON.stringify(data)).not.toMatch(/ulnerab/);
   });
 

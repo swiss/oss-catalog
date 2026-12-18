@@ -21,6 +21,7 @@ Out of scope (follow-up changes):
 - SBOM inventory, catalog-wide dependency graph, OSV vulnerability time-to-fix (needs scan history across runs).
 - Active nudges: issues/PRs by a bot, emails to maintenance contacts.
 - ORT, REUSE lint, SAST, leaderboards or org rankings, an overall score across areas.
+- An "OSS excellence" area for demanding criteria such as the OpenSSF Best Practices badge.
 
 ## Capabilities
 
