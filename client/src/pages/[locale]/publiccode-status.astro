@@ -9,7 +9,6 @@ import {
   LOG_WINDOW_DAYS,
 } from "@/lib/publiccodeStatus";
 import { getPubliccodeYmlUrl } from "@/lib/repoUrl";
-import { hashUrl } from "@/utils/hash";
 
 export async function getStaticPaths() {
   return Object.keys(locales).map((locale) => ({
@@ -75,12 +74,12 @@ const levelLabel = (level: string) =>
                       ) : (
                         repo.name
                       )}
-                      {repo.listed && repo.url && (
+                      {repo.softwareId && (
                         <div class="mt-3">
                           <a
                             href={getRelativeLocaleUrl(
                               lang,
-                              `softwares/${hashUrl(repo.url)}`,
+                              `softwares/${repo.softwareId}`,
                             )}
                           >
                             {t("status.catalogEntry")}

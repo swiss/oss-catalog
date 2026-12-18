@@ -15,7 +15,7 @@ export type CrawlResult = {
   messages: CrawlMessage[];
   url?: string;
 };
-export type InvalidRepository = CrawlResult & { listed: boolean };
+export type InvalidRepository = CrawlResult & { listed: boolean; softwareId?: string };
 
 // Crawler (italia/publiccode-crawler) result lines, one per repository and crawl.
 const RESULT =
@@ -76,14 +76,19 @@ function parseOutputLine(text: string): CrawlMessage[] {
 
 export function invalidRepositories(
   results: Map<string, CrawlResult>,
-  softwares: Pick<Software, "url">[],
+  softwares: Pick<Software, "id" | "url">[],
 ): InvalidRepository[] {
-  const listed = new Map(softwares.map((s) => [repoKey(s.url), s.url]));
+  const listed = new Map(softwares.map((s) => [repoKey(s.url), s]));
   return [...results.values()]
     .filter((result) => result.invalid)
     .map((result) => {
-      const softwareUrl = listed.get(result.key);
-      return { ...result, url: softwareUrl ?? result.url, listed: !!softwareUrl };
+      const software = listed.get(result.key);
+      return {
+        ...result,
+        url: software?.url ?? result.url,
+        listed: !!software,
+        softwareId: software?.id,
+      };
     })
     .sort((a, b) => a.key.localeCompare(b.key));
 }

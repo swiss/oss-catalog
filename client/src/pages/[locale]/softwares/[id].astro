@@ -6,7 +6,6 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import type { PubliccodeYml, Software } from "@/lib/software";
 import { load } from "js-yaml";
-import { hashUrl } from "@/utils/hash";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
@@ -18,7 +17,7 @@ export async function getStaticPaths() {
     Object.keys(locales).map((locale) => ({
       params: {
         locale,
-        id: hashUrl(software.url),
+        id: software.id,
       },
       props: {
         software,
