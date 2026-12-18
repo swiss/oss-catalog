@@ -34,7 +34,7 @@ Use only the overall `score` and the `Dependency-Update-Tool` check (passed when
 `completeAreas: Area[]` (all evaluated criteria passed, at least one evaluated). The full criteria list is used only on the best-practices page, so island props stay small.
 
 **6. One badge per area as a static endpoint `client/src/pages/badges/[id]/[area].svg.ts`.**
-`getStaticPaths` over softwares x areas, returning a hand-written two-part SVG: label "Swiss OSS Catalog", value "<Area> N/M" or "<Area> not checked". Colour by score: green when complete, blue when partial, gray when 0 or not checked. No dependency. Badge text is English so it reads the same in any README. The UI shows localized area names. Snippet per area: `[![Swiss OSS Catalog <Area>](<SITE_URL>/badges/<id>/<area>.svg)](<SITE_URL>/de/softwares/<id>/best-practices)`. The old `/badges/<id>.svg` is removed; it was never released.
+`getStaticPaths` over softwares x areas, returning a hand-written two-part SVG: label "Swiss OSS Catalog", value "<Area> N/M" or "<Area> not checked". Colour by score: green when complete, blue when partial, gray when 0 or not checked. No dependency. Badge text is English so it reads the same in any README. The UI shows localized area names. Snippet per area: `[![Swiss OSS Catalog: <area>](<SITE_URL>/badges/<id>/<area>.svg)](<page URL>)`, where the page URL is the best-practices page the maintainer copied it from, so the README links to their language. The old `/badges/<id>.svg` is removed; it was never released.
 
 **6a. Fallback stores criteria results, not scores.**
 `/best-practices.json` holds per software URL `{ checkedAt, criteria: { <id>: status } }`. When a GitHub repo has no GitHub data, `evaluate` replaces the status of each GitHub-sourced criterion with the stored one if `checkedAt` is at most 7 days old, and sets `carried`. Scores are then computed as usual, so criteria that did run (publiccode.yml, Scorecard) always use fresh data. Without fresh stored results, every area containing a GitHub criterion (all three today) is not checked. Storing statuses instead of scores avoids a separate capping rule.
@@ -45,7 +45,7 @@ Targets are stable external docs: publiccode.yml docs, GitHub docs for SECURITY.
 **UI components (Swiss design system):**
 - Complete areas on cards: **Badge** (`badge badge--sm`, one colour modifier per area, e.g. `badge--blue` Documentation, `badge--indigo` Maintenance, `badge--green` Security). Same pattern as `OrganisationTypeFilter.tsx`.
 - Best-practices page: one `h3` per area with the score ("3 of 4", plus "1 not checked" when relevant), followed by a plain list of its criteria, without an Accordion. The Accordion needs the design system's JS toggle script, which isn't bundled.
-- Status per criterion: design-system **icons** `Checkmark` (passed) and `Cancel` (missing), path data copied from `app/assets/icons/`. Not evaluated gets an empty icon slot, and the status is also written as text.
+- Status per criterion: design-system **icon** `CheckmarkBold` (passed, green), path data copied from `app/assets/icons/`. Missing is a filled amber dot and not evaluated a hollow gray circle. The status is also written as text (visible for not evaluated, screen-reader only otherwise).
 - Archived and carried-over notes: **Notification** (`notification notification--info` with icon, no close button) above the checklist.
 - Badge snippets: plain `<pre><code>` per area. The design system has no code-snippet component.
 
