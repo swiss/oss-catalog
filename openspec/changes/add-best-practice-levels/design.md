@@ -25,7 +25,7 @@ Per repo: `isArchived`, `defaultBranchRef.target.committedDate`, `contributingGu
 *Alternative:* REST with about 4 calls per repo. Rejected: more calls and rate limits.
 
 **3. Scorecard via `GET https://api.securityscorecards.dev/projects/github.com/{owner}/{repo}`.**
-Use the overall `score`, the `Dependency-Update-Tool` check (passed when score is 10) and `CII-Best-Practices` (Security, passed when score > 0). A 404 (repo not in the Scorecard dataset), a timeout or an error means not evaluated. Requests run with a small concurrency limit and a per-request timeout. The `Vulnerabilities` check is read neither into the result nor into the UI (spec: no vulnerability details).
+Use only the overall `score` and the `Dependency-Update-Tool` check (passed when score is 10). A 404 (repo not in the Scorecard dataset), a timeout or an error means not evaluated. Requests run with a small concurrency limit and a per-request timeout. The `Vulnerabilities` check is read neither into the result nor into the UI (spec: no vulnerability details).
 
 **4. One pure function for scores.**
 `evaluate(software, githubData?, scorecard?, now, onGithub, previous?) -> { criteria: {id, area, status}[], scores: Record<Area, {passed, evaluated} | undefined>, archived, checkedAt?, carried? }` lives in `client/src/lib/bestPractices.ts`, with a memoized `getBestPractices()` that mirrors `getSoftwares()` and returns a map keyed by software URL. `scores[area]` is undefined when the area is not checked. The score rules (spec "Score per area", "Archived repository", "Not evaluated criteria") live only here and are unit-tested with vitest. Fetch code and rule logic are separate, so the tests need no network. The cumulative ladder, `nextLevel` and the bonus category are removed.

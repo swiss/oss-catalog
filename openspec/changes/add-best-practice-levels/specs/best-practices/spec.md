@@ -10,7 +10,7 @@ Rates every catalog software against a transparent list of open source best-prac
 The system SHALL evaluate each software against these criteria, grouped by area:
 - **Documentation**: description in two of de/fr/it/en; description in all four of de/fr/it/en; a screenshot; a maintenance contact or contractor; a CONTRIBUTING file; a license file in the repository (detected by GitHub).
 - **Maintenance**: maintenance type not `none`; repo not archived; a commit in the last 6 months.
-- **Security**: a security policy; OpenSSF Scorecard score of at least 7.0; a Dependabot or Renovate config in the repo, or Scorecard detects a dependency update tool; an OpenSSF Best Practices badge (as reported by Scorecard).
+- **Security**: a security policy; OpenSSF Scorecard score of at least 7.0; a Dependabot or Renovate config in the repo, or Scorecard detects a dependency update tool.
 
 #### Scenario: Multilingual description passes
 - **WHEN** a software's publiccode.yml has descriptions in `de` and `fr`
@@ -29,7 +29,7 @@ Each area SHALL have its own score, independent of the other areas: the number o
 
 #### Scenario: Unevaluated criteria are left out
 - **WHEN** Scorecard has no data for a GitHub repository that has a security policy and a Dependabot config
-- **THEN** its Security score is "2 of 2" with "2 not checked"
+- **THEN** its Security score is "2 of 2" with "1 not checked"
 
 ### Requirement: Archived repository
 A software whose repository is archived SHALL have a Maintenance score of 0, regardless of its other Maintenance criteria.

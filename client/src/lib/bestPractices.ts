@@ -19,7 +19,6 @@ export type GithubData = {
 export type ScorecardData = {
   score: number;
   dependencyUpdateTool?: number;
-  bestPractices?: number;
 };
 
 export type CriterionResult = {
@@ -185,13 +184,6 @@ const CRITERIA: {
       if (github?.hasDependencyBot || fromScorecard) return true;
       return github ? false : fromScorecard;
     },
-  },
-  {
-    id: "bestPracticesBadge",
-    area: "security",
-    guideUrl: "https://www.bestpractices.dev",
-    check: ({ scorecard }) =>
-      checkScore(scorecard?.bestPractices, (s) => s > 0),
   },
   {
     id: "allLanguages",
@@ -381,7 +373,6 @@ export async function fetchScorecard(
     return {
       score: data.score,
       dependencyUpdateTool: check("Dependency-Update-Tool"),
-      bestPractices: check("CII-Best-Practices"),
     };
   } catch {
     return undefined;
