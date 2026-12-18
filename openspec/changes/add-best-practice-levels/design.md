@@ -2,7 +2,7 @@
 
 ## Context
 
-The client is a static Astro site on GitHub Pages, rebuilt every 6 h by `.github/workflows/build.yaml`. All software data comes from `getSoftwares()` (`client/src/lib/software.ts`), memoized once per build. Detail pages live at `[locale]/softwares/[id].astro` with `id = hashUrl(software.url)`. The catalog island receives `CatalogSoftware` props, which are serialized into the page. The catalog holds about 100 entries, almost all on GitHub.
+The client is a static Astro site on GitHub Pages, rebuilt every 6 h by `.github/workflows/build.yaml`. All software data comes from `getSoftwares()` (`client/src/lib/software.ts`), memoized once per build. Detail pages live at `[locale]/softwares/[id].astro` with `id = software.id`. The catalog island receives `CatalogSoftware` props, which are serialized into the page. The catalog holds about 100 entries, almost all on GitHub.
 
 ## Goals / Non-Goals
 

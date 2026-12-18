@@ -45,7 +45,7 @@ const softwareName =
 const evaluation = (await getBestPractices()).get(software.url)!;
 const bestPracticesUrl = getRelativeLocaleUrl(
   lang,
-  `softwares/${hashUrl(software.url)}/best-practices`,
+  `softwares/${software.id}/best-practices`,
 );
 ---
 
@@ -88,7 +88,7 @@ const bestPracticesUrl = getRelativeLocaleUrl(
       <a href={bestPracticesUrl} class="inline-flex flex-wrap items-center gap-x-4">
         {AREAS.map((area) => (
           <img
-            src={`/badges/${hashUrl(software.url)}/${area}.svg`}
+            src={`/badges/${software.id}/${area}.svg`}
             alt={`${t(`bestPractices.area.${area}`)}: ${scoreText(t, evaluation.scores[area])}`}
           />
         ))}
