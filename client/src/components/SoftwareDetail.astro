@@ -25,6 +25,7 @@ interface Props {
 const { software } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
+
 const description = getDescription(software.publiccode, lang);
 
 const longDescriptionHtml = description?.longDescription
@@ -108,12 +109,6 @@ const formatDependency = (dep: Dependency): string => {
       </div>
     </div>
   )}
-  <div class="info-block border-t">
-    <h2 class="info-block__title">{t("softwaredetail.name")}</h2>
-    <div>
-      <span>{software.publiccode?.name}</span>
-    </div>
-  </div>
   {description?.localisedName && (
     <div class="info-block border-t">
       <h2 class="info-block__title">{t("softwaredetail.localisedName")}</h2>

@@ -7,8 +7,9 @@ import tailwindcss from "@tailwindcss/vite";
 // the generator is in git history, see openspec/changes/archive/2026-12-17-stable-software-ids.
 import legacyIds from "./src/data/legacy-software-ids.json" with { type: "json" };
 
-// Load environment variables from .env file
-dotenv.config();
+// Load environment variables from client/.env, then the repo-root .env
+// (shared with the crawler, e.g. GITHUB_TOKEN). Existing values win.
+dotenv.config({ path: [".env", "../.env"], quiet: true });
 
 const locales = /** @type {const} */ (["en", "de", "fr", "it"]);
 

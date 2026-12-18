@@ -9,6 +9,7 @@ import { load } from "js-yaml";
 import { getDescription, getSoftwares } from "@/lib/software";
 import { locales } from "@/i18n/locales";
 import { hasInvalidPubliccode } from "@/lib/publiccodeStatus";
+import { AREAS, getBestPractices, scoreText } from "@/lib/bestPractices";
 
 export async function getStaticPaths() {
   const softwares = await getSoftwares();
@@ -39,7 +40,13 @@ const homeUrl = getRelativeLocaleUrl(lang);
 const publiccodeInvalid = await hasInvalidPubliccode(software.url);
 
 const softwareDescription = getDescription(software.publiccode, lang);
-const softwareName = software.publiccode.name;
+const softwareName =
+  softwareDescription?.localisedName ?? software.publiccode.name;
+const evaluation = (await getBestPractices()).get(software.url)!;
+const bestPracticesUrl = getRelativeLocaleUrl(
+  lang,
+  `softwares/${software.id}/best-practices`,
+);
 ---
 
 <style></style>
@@ -76,7 +83,18 @@ const softwareName = software.publiccode.name;
         </a>
       </Notification>
     )}
-    <h1 class="h2">{t("software.title")}</h1>
+    <div>
+      <h1 class="h2">{softwareName}</h1>
+      <a href={bestPracticesUrl} class="inline-flex flex-wrap items-center gap-x-4">
+        {AREAS.map((area) => (
+          <img
+            src={`/badges/${software.id}/${area}.svg`}
+            alt={`${t(`bestPractices.area.${area}`)}: ${scoreText(t, evaluation.scores[area])}`}
+          />
+        ))}
+        {t("bestPractices.learnMore")}
+      </a>
+    </div>
     <SoftwareDetail software={software} />
   </div>
 </Layout>
