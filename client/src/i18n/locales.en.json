@@ -2,6 +2,7 @@
   "header.logo.title": "Federal Chancellery FCh",
   "header.title": "Open Source Software Catalog",
   "header.lastUpdated": "Last updated",
+  "footer.nextUpdate": "next {time}",
   "header.menu": "Menu",
   "index.title": "OSS Catalogue",
   "index.subtitle": "Here you will find software developed by the Confederation, cantons and municipalities and published as open source.",
