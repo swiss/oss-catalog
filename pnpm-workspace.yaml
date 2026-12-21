@@ -6,3 +6,7 @@ allowBuilds:
   sharp: true
 
 minimumReleaseAge: 1440
+
+overrides:
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: svgo@4.1.0 still pins css-what ^7; drop once svgo allows >=8.1.0
+  css-what: ^8.1.0
