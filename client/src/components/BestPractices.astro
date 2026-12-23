@@ -1,5 +1,6 @@
 ---
 import Notification from "./Notification.astro";
+import { parseRepoUrl } from "../lib/repoUrl";
 import { type Lang, useTranslations } from "../i18n/utils";
 import { AREAS, type Evaluation, scoreText } from "../lib/bestPractices";
 
@@ -7,9 +8,10 @@ interface Props {
   evaluation: Evaluation;
   /** Ends with a slash; the area badges live below it. */
   badgeBaseUrl: URL;
+  repoUrl: string;
 }
 
-const { evaluation, badgeBaseUrl } = Astro.props;
+const { evaluation, badgeBaseUrl, repoUrl } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 
@@ -19,6 +21,16 @@ const snippets = AREAS.map(
   (area) =>
     `[![Swiss OSS Catalog: ${area}](${new URL(`${area}.svg`, badgeBaseUrl)})](${pageUrl})`,
 ).join("\n");
+// Where to see what a criterion was checked against
+const repo = parseRepoUrl(repoUrl);
+const evidenceUrl = ({ id, status }: Evaluation["criteria"][number]) => {
+  if (repo?.type !== "github") return undefined;
+  const path = `${repo.owner}/${repo.repo}`;
+  if (id === "securityPolicy" && status === "passed")
+    return `https://github.com/${path}/security/policy`;
+  if (id === "scorecardScore" && status !== "notEvaluated")
+    return `https://scorecard.dev/viewer/?uri=github.com/${path}`;
+};
 // Design-system icon app/assets/icons/CheckmarkBold.svg
 const CHECKMARK_BOLD =
   "M10.1781 18.0825L10.5317 18.4359L10.8852 18.0825L20.7982 8.17046L21.1518 7.81691L20.7982 7.46334L20.2672 6.93234L19.9136 6.57876L19.5601 6.93235L10.5317 15.9617L6.50325 11.9324L6.14969 11.5787L5.7961 11.9323L5.2651 12.4633L4.91151 12.8169L5.26513 13.1705L10.1781 18.0825Z";
@@ -78,7 +90,13 @@ const ICON_PATH = {
                 )}
               </span>
               <span class="flex-1">
-                {t(`bestPractices.criterion.${c.id}` as never)}
+                {evidenceUrl(c) ? (
+                  <a href={evidenceUrl(c)} target="_blank" rel="noreferrer" class="underline">
+                    {t(`bestPractices.criterion.${c.id}` as never)}
+                  </a>
+                ) : (
+                  t(`bestPractices.criterion.${c.id}` as never)
+                )}
                 <span class={c.status === "notEvaluated" ? "text-sm text-gray-600" : "sr-only"}>
                   {" "}({t(`bestPractices.status.${c.status}`)})
                 </span>

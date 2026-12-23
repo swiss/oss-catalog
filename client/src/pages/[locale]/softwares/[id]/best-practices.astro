@@ -26,12 +26,13 @@ export async function getStaticPaths() {
           publiccode.name,
         id: software.id,
         evaluation,
+        repoUrl: software.url,
       },
     }));
   });
 }
 
-const { name, id, evaluation } = Astro.props;
+const { name, id, evaluation, repoUrl } = Astro.props;
 const lang = Astro.currentLocale as Lang;
 const t = useTranslations(lang);
 const detailUrl = getRelativeLocaleUrl(lang, `softwares/${id}`);
@@ -58,6 +59,10 @@ const badgeBaseUrl = new URL(`/badges/${id}/`, Astro.site);
   </div>
   <div class="container vertical-spacing">
     <h1 class="h2">{name}</h1>
-    <BestPractices evaluation={evaluation} badgeBaseUrl={badgeBaseUrl} />
+    <BestPractices
+      evaluation={evaluation}
+      badgeBaseUrl={badgeBaseUrl}
+      repoUrl={repoUrl}
+    />
   </div>
 </Layout>
