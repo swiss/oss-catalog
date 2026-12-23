@@ -1,5 +1,8 @@
 # Open Source Software Catalog
 
+[![Swiss OSS Catalog: documentation](https://www.opensource.admin.ch/badges/4d3805ae-0c65-43f8-b2af-55b65ebba6be/documentation.svg)](https://www.opensource.admin.ch/en/softwares/4d3805ae-0c65-43f8-b2af-55b65ebba6be/best-practices/)
+[![Swiss OSS Catalog: maintenance](https://www.opensource.admin.ch/badges/4d3805ae-0c65-43f8-b2af-55b65ebba6be/maintenance.svg)](https://www.opensource.admin.ch/en/softwares/4d3805ae-0c65-43f8-b2af-55b65ebba6be/best-practices/)
+[![Swiss OSS Catalog: security](https://www.opensource.admin.ch/badges/4d3805ae-0c65-43f8-b2af-55b65ebba6be/security.svg)](https://www.opensource.admin.ch/en/softwares/4d3805ae-0c65-43f8-b2af-55b65ebba6be/best-practices/)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/swiss/oss-catalog/badge)](https://scorecard.dev/viewer/?uri=github.com/swiss/oss-catalog)
 
 The Open Source Software Catalogue provides an overview of free and open-source software developed by or for the Swiss Confederation.
