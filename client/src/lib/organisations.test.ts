@@ -11,6 +11,7 @@ import {
   matchesOrganisationFilter,
   organisationLabel,
   organisations,
+  organisationTitle,
 } from "./organisations";
 
 const OFFICE = "https://ld.admin.ch/office/I.1.1"; // a federal office
@@ -131,5 +132,26 @@ describe("organisationLabel", () => {
     expect(organisationLabel({ id: "o", name: { de: "Amt" } }, "de")).toBe(
       "Amt",
     );
+  });
+});
+
+describe("organisationTitle", () => {
+  const canton = (n: number) => `${CANTON_URI_PREFIX}${n}`;
+
+  it("tells cantons and municipalities apart", () => {
+    expect(organisationTitle(canton(1), "en")).toBe("Canton of Zurich");
+    expect(organisationTitle(MUNI_BERN, "de")).toMatch(/^Gemeinde Bern/);
+    expect(organisationTitle(OFFICE, "de")).toBe(
+      localizedName(findOrganisation(OFFICE)?.organisation.name, "de"),
+    );
+    expect(organisationTitle(undefined, "de")).toBeUndefined();
+  });
+
+  it("uses the French and Italian articles", () => {
+    expect(organisationTitle(canton(1), "fr")).toBe("Canton de Zurich");
+    expect(organisationTitle(canton(19), "fr")).toBe("Canton d'Argovie");
+    expect(organisationTitle(canton(23), "fr")).toBe("Canton du Valais");
+    expect(organisationTitle(canton(18), "it")).toBe("Cantone dei Grigioni");
+    expect(organisationTitle(canton(21), "it")).toBe("Cantone Ticino");
   });
 });

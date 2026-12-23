@@ -6,10 +6,9 @@ import { type Lang, useTranslations } from "@/i18n/utils";
 import { getCantonFlag } from "@/utils/cantonFlags";
 import schweizFlag from "@/images/Wappen-Schweiz.svg";
 import {
-  findOrganisation,
   getCantonOfMunicipality,
   getOrganisationKind,
-  localizedName,
+  organisationTitle,
 } from "@/lib/organisations";
 
 const AREA_BADGE: Record<Area, string> = {
@@ -29,9 +28,6 @@ export function SoftwareCard({
 }) {
   const t = useTranslations(lang);
 
-  const toOrganisationName = (uri: string | undefined) =>
-    localizedName(findOrganisation(uri)?.organisation.name, lang);
-
   const uri = software.publiccode.organisation?.uri;
   const kind = getOrganisationKind(uri);
   const cantonUri = kind === "canton" ? uri : getCantonOfMunicipality(uri);
@@ -40,9 +36,9 @@ export function SoftwareCard({
   const flagLabel =
     kind === "bund"
       ? t("index.filter.option.bund")
-      : toOrganisationName(cantonUri);
+      : organisationTitle(cantonUri, lang);
   const organisationName =
-    toOrganisationName(uri) ?? software.publiccode.organisation?.name;
+    organisationTitle(uri, lang) ?? software.publiccode.organisation?.name;
 
   return (
     <div className="card card--default">
