@@ -51,7 +51,7 @@ export type PreviousResult = {
 export const AREAS: Area[] = ["documentation", "maintenance", "security"];
 const STATUSES: CriterionStatus[] = ["passed", "missing", "notEvaluated"];
 
-const PUBLICCODE_DOCS = "https://yml.publiccode.tools/schema.core.html";
+const PUBLICCODE_DOCS = "https://publiccodeyml.github.io/v0/schema.core.html";
 const SCORECARD_CHECKS =
   "https://github.com/ossf/scorecard/blob/main/docs/checks.md";
 const SIX_MONTHS_MS = 183 * 24 * 60 * 60 * 1000;
@@ -90,7 +90,7 @@ const CRITERIA: {
   {
     id: "multilingual",
     area: "documentation",
-    guideUrl: PUBLICCODE_DOCS,
+    guideUrl: `${PUBLICCODE_DOCS}#section-description`,
     check: ({ publiccode }) =>
       ["de", "fr", "it", "en"].filter((l) =>
         descriptionLanguages(publiccode).has(l),
@@ -99,7 +99,7 @@ const CRITERIA: {
   {
     id: "screenshots",
     area: "documentation",
-    guideUrl: PUBLICCODE_DOCS,
+    guideUrl: `${PUBLICCODE_DOCS}#key-description-lang-screenshots`,
     check: ({ publiccode }) =>
       Object.values(publiccode.description ?? {}).some(
         (d) => (d.screenshots?.length ?? 0) > 0,
@@ -108,7 +108,7 @@ const CRITERIA: {
   {
     id: "contact",
     area: "documentation",
-    guideUrl: PUBLICCODE_DOCS,
+    guideUrl: `${PUBLICCODE_DOCS}#key-maintenance-contacts`,
     check: ({ publiccode }) =>
       (publiccode.maintenance?.contacts?.length ?? 0) > 0 ||
       (publiccode.maintenance?.contractors?.length ?? 0) > 0,
@@ -133,7 +133,7 @@ const CRITERIA: {
   {
     id: "maintenanceType",
     area: "maintenance",
-    guideUrl: PUBLICCODE_DOCS,
+    guideUrl: `${PUBLICCODE_DOCS}#key-maintenance-type`,
     check: ({ publiccode }) =>
       !!publiccode.maintenance?.type && publiccode.maintenance.type !== "none",
   },
@@ -188,7 +188,7 @@ const CRITERIA: {
   {
     id: "allLanguages",
     area: "documentation",
-    guideUrl: PUBLICCODE_DOCS,
+    guideUrl: `${PUBLICCODE_DOCS}#section-description`,
     check: ({ publiccode }) =>
       ["de", "fr", "it", "en"].every((l) =>
         descriptionLanguages(publiccode).has(l),
