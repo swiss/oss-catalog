@@ -97,7 +97,17 @@ const ICON_PATH = {
     );
   })}
   <div class="info-block border-t">
-    <h2 class="info-block__title">{t("bestPractices.badge")}</h2>
+    <div>
+      <h2 class="info-block__title">{t("bestPractices.badge")}</h2>
+      <div class="flex flex-col items-start gap-2">
+        {AREAS.map((area) => (
+          <img
+            src={`${badgeBaseUrl.pathname}${area}.svg`}
+            alt={`${t(`bestPractices.area.${area}`)}: ${scoreText(t, evaluation.scores[area])}`}
+          />
+        ))}
+      </div>
+    </div>
     <div class="vertical-spacing min-w-0">
       <div class="relative">
         <pre class="whitespace-pre-wrap break-all pr-12"><code>{snippets}</code></pre>
