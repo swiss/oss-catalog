@@ -1,4 +1,5 @@
 import { type CatalogSoftware, getDescription } from "@/lib/software";
+import type { Area } from "@/lib/bestPractices";
 import { RepositoryPlatformLogo } from "./RepositoryPlatformLogo.tsx";
 import { safeHref } from "@/lib/repoUrl";
 import { type Lang, useTranslations } from "@/i18n/utils";
@@ -10,6 +11,12 @@ import {
   getOrganisationKind,
   localizedName,
 } from "@/lib/organisations";
+
+const AREA_BADGE: Record<Area, string> = {
+  documentation: "badge--blue",
+  maintenance: "badge--indigo",
+  security: "badge--green",
+};
 
 export function SoftwareCard({
   software,
@@ -58,6 +65,15 @@ export function SoftwareCard({
               )}
             </p>
           </div>
+          {!!software.completeAreas?.length && (
+            <p className="flex flex-wrap gap-2">
+              {software.completeAreas.map((area) => (
+                <span key={area} className={`badge badge--sm ${AREA_BADGE[area]}`}>
+                  {t(`bestPractices.area.${area}`)}
+                </span>
+              ))}
+            </p>
+          )}
           <div>
             <h2 className="card__title">{software.publiccode.name}</h2>
             <span className="meta-info meta-info__item">
