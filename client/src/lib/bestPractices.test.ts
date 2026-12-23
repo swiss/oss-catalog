@@ -173,6 +173,18 @@ describe("fetchGithubData", () => {
     expect(result.has("swiss/gone")).toBe(false);
   });
 
+  it("retries a failed request once", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("", { status: 502 }))
+      .mockResolvedValueOnce(Response.json({ data: { r0: {}, r1: null } }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await fetchGithubData(repos, "token")).has("swiss/a")).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
   it("returns nothing and warns on HTTP errors", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 502 })));

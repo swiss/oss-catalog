@@ -262,7 +262,9 @@ export const completeAreas = ({ scores }: Evaluation): Area[] =>
 type Repo = { owner: string; repo: string };
 const repoKey = ({ owner, repo }: Repo) => `${owner}/${repo}`.toLowerCase();
 
-const GITHUB_CHUNK = 50;
+// GitHub answers 502 after about 10 s, which 50 repos per query often exceeds.
+const GITHUB_CHUNK = 20;
+const GITHUB_ATTEMPTS = 2;
 
 /** Repos missing from the result (no token, error, renamed or deleted repo) stay not evaluated. */
 export async function fetchGithubData(
@@ -297,47 +299,50 @@ export async function fetchGithubData(
       ]),
     );
 
-    try {
-      const response = await fetch("https://api.github.com/graphql", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: `query(${params}) {\n${fields}\n}`,
-          variables,
-        }),
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!response.ok) {
-        console.warn(
-          `GitHub API: HTTP ${response.status}, ${chunk.length} repos not evaluated`,
-        );
-        continue;
-      }
-      const { data, errors } = await response.json();
-      if (!data) {
-        console.warn(
-          `GitHub API: ${JSON.stringify(errors)}, ${chunk.length} repos not evaluated`,
-        );
-        continue;
-      }
-      chunk.forEach((repo, i) => {
-        const r = data[`r${i}`];
-        if (!r) return;
-        result.set(repoKey(repo), {
-          isArchived: !!r.isArchived,
-          lastCommit: r.defaultBranchRef?.target?.committedDate,
-          hasContributing: !!r.contributingGuidelines,
-          // null when GitHub detects no license file; unknown licenses still come back as "other"
-          hasLicense: !!r.licenseInfo,
-          hasSecurityPolicy: !!r.isSecurityPolicyEnabled,
-          hasDependencyBot: hasDependencyBot(r.root, r.dotGithub),
+    for (let attempt = 1; attempt <= GITHUB_ATTEMPTS; attempt++) {
+      try {
+        const response = await fetch("https://api.github.com/graphql", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            query: `query(${params}) {\n${fields}\n}`,
+            variables,
+          }),
+          signal: AbortSignal.timeout(15_000),
         });
-      });
-    } catch (error) {
-      console.warn(`GitHub API: ${error}, ${chunk.length} repos not evaluated`);
+        if (!response.ok) {
+          console.warn(
+            `GitHub API: HTTP ${response.status}, ${chunk.length} repos not evaluated (attempt ${attempt} of ${GITHUB_ATTEMPTS})`,
+          );
+          continue;
+        }
+        const { data, errors } = await response.json();
+        if (!data) {
+          console.warn(
+            `GitHub API: ${JSON.stringify(errors)}, ${chunk.length} repos not evaluated (attempt ${attempt} of ${GITHUB_ATTEMPTS})`,
+          );
+          continue;
+        }
+        chunk.forEach((repo, i) => {
+          const r = data[`r${i}`];
+          if (!r) return;
+          result.set(repoKey(repo), {
+            isArchived: !!r.isArchived,
+            lastCommit: r.defaultBranchRef?.target?.committedDate,
+            hasContributing: !!r.contributingGuidelines,
+            // null when GitHub detects no license file; unknown licenses still come back as "other"
+            hasLicense: !!r.licenseInfo,
+            hasSecurityPolicy: !!r.isSecurityPolicyEnabled,
+            hasDependencyBot: hasDependencyBot(r.root, r.dotGithub),
+          });
+        });
+        break;
+      } catch (error) {
+        console.warn(`GitHub API: ${error}, ${chunk.length} repos not evaluated (attempt ${attempt} of ${GITHUB_ATTEMPTS})`);
+      }
     }
   }
   return result;
