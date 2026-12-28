@@ -90,6 +90,59 @@ export function localizedName(
   return name[lang] || name.de || Object.values(name).find(Boolean);
 }
 
+const frenchOf = (name: string) =>
+  /^Le /.test(name)
+    ? `du ${name.slice(3)}`
+    : /^Les /.test(name)
+      ? `des ${name.slice(4)}`
+      : /^[AEÉÈIÎOUY]/.test(name)
+        ? `d'${name}`
+        : `de ${name}`;
+
+// Cantons that take an article, which the data does not carry
+const FRENCH_CANTON_OF: Record<string, string> = {
+  Grisons: "des Grisons",
+  Jura: "du Jura",
+  Tessin: "du Tessin",
+  Valais: "du Valais",
+};
+const ITALIAN_CANTON: Record<string, string> = {
+  Giura: "del Giura",
+  Grigioni: "dei Grigioni",
+  Ticino: "Ticino",
+  Vallese: "del Vallese",
+};
+
+const TITLES: Record<
+  "canton" | "municipality",
+  Record<string, (name: string) => string>
+> = {
+  canton: {
+    de: (name) => `Kanton ${name}`,
+    en: (name) => `Canton of ${name}`,
+    fr: (name) => `Canton ${FRENCH_CANTON_OF[name] ?? frenchOf(name)}`,
+    it: (name) => `Cantone ${ITALIAN_CANTON[name] ?? `di ${name}`}`,
+  },
+  municipality: {
+    de: (name) => `Gemeinde ${name}`,
+    en: (name) => `Municipality of ${name}`,
+    fr: (name) => `Commune ${frenchOf(name)}`,
+    it: (name) => `Comune di ${name}`,
+  },
+};
+
+/** Name that tells cantons and municipalities apart, e.g. "Canton of Zurich". */
+export function organisationTitle(
+  uri: string | undefined,
+  lang: string,
+): string | undefined {
+  const name = localizedName(findOrganisation(uri)?.organisation.name, lang);
+  if (!uri || !name) return name;
+  if (isKnownCanton(uri)) return TITLES.canton[lang]?.(name) ?? name;
+  if (isKnownMunicipality(uri)) return TITLES.municipality[lang]?.(name) ?? name;
+  return name;
+}
+
 /** Catalog filter type that lists organisations of each kind. */
 export const ORGANISATION_TYPE_BY_KIND = {
   bund: "bund",
