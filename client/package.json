@@ -37,6 +37,7 @@
     "@types/node": "^26.6.12",
     "@types/sanitize-html": "^2.16.2",
     "dotenv": "^18.0.10",
+    "fast-check": "^5.0.1",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "tw-animate-css": "^1.5.0",
