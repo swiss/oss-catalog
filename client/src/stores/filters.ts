@@ -5,6 +5,7 @@ import {
   isKnownCanton,
   isKnownMunicipality,
 } from "@/lib/organisations";
+import { parsePage } from "@/lib/pagination";
 
 export type OrganisationType = "all" | "bund" | "cantons" | "municipalities";
 
@@ -13,6 +14,8 @@ export const selectedCantons = atom<string[]>([]);
 export const selectedMunicipalities = atom<string[]>([]);
 export const searchTerm = atom<string>("");
 export const organisationType = atom<OrganisationType>("all");
+/** Requested page; can be above the last page of the current results. */
+export const currentPage = atom<number>(1);
 
 const ALLOWED_TYPES: OrganisationType[] = [
   "all",
@@ -77,6 +80,7 @@ export function applyFiltersFromUrl() {
   }
 
   searchTerm.set(params.get("q") ?? "");
+  currentPage.set(parsePage(params.get("page") ?? "") ?? 1);
 
   clearSelectionsForType(organisationType.get());
 }
@@ -96,6 +100,11 @@ function buildUrlParams(): URLSearchParams {
   const q = searchTerm.get();
   if (q) {
     params.set("q", q);
+  }
+
+  const page = currentPage.get();
+  if (page > 1) {
+    params.set("page", String(page));
   }
 
   return params;
@@ -136,9 +145,15 @@ export function syncFiltersToUrl() {
   if (urlSyncInitialised || typeof window === "undefined") return;
   urlSyncInitialised = true;
 
-  organisationType.subscribe(scheduleUrlUpdate);
-  for (const { store } of Object.values(SELECTIONS)) {
-    store.subscribe(scheduleUrlUpdate);
+  const filters = [
+    organisationType,
+    searchTerm,
+    ...Object.values(SELECTIONS).map(({ store }) => store),
+  ];
+  for (const filter of filters) {
+    filter.subscribe(scheduleUrlUpdate);
+    // listen, unlike subscribe, skips the initial value: a page from the URL stays.
+    filter.listen(() => currentPage.set(1));
   }
-  searchTerm.subscribe(scheduleUrlUpdate);
+  currentPage.subscribe(scheduleUrlUpdate);
 }

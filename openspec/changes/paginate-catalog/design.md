@@ -49,12 +49,12 @@ Page changes keep using `replaceState`, like the filters. The browser's back but
 The markup is copied to a React component, `client/src/components/Pagination.tsx`. The CSS is already in the bundle. It differs from the original in two ways: the field applies on Enter or blur instead of on every key press, so typing `12` doesn't show page 1 first, and the labels are translated.
 
 ### 5. Focus and announcements
-After a page change by the user, the results container is scrolled into view and its existing heading gets focus (`tabIndex={-1}`). This happens in the page change handler, not in an effect, so it never runs on load.
+After a page change by the user, the results container is scrolled into view and its existing heading gets focus (`tabIndex={-1}`). This happens in the page change handler, not in an effect, so it never runs on load. The new page is rendered synchronously before scrolling (`flushSync`): pages differ in height, and a change during the design system's smooth scroll would shift the end position.
 
 `aria-live` currently covers the whole result list. It moves to the result count, otherwise a screen reader could read out 24 cards on each page change. Filtering still announces the new count.
 
 ## Risks / Trade-offs
 
 - [Browser find, crawlers and visitors without JavaScript only see the first 24 entries on the overview, and there is no sitemap] → Accepted. The catalog search covers all entries, and detail pages keep their URLs. A sitemap can be added separately if search engines matter.
-- [With `?page=3`, page 1 is briefly visible until the island has loaded] → Accepted. Links with filters already behave this way.
-- [Going back through the browser history restores the scroll position before the right page is rendered] → Check in the browser (task 3.1). The page number is right in any case.
+- [With `?page=3`, page 1 is briefly visible until the island has loaded] → Accepted. Links with filters already behave this way. The first render uses the initial page (`ssr: "initial"`), so a `page` link causes no hydration error.
+- [Going back through the browser history could restore the scroll position before the right page is rendered] → Checked in Firefox: page and position are both restored.

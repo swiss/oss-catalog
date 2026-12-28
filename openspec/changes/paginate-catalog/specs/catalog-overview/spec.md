@@ -22,6 +22,10 @@ The overview SHALL show at most 24 results at a time, in the order of the full r
 ### Requirement: Pagination control
 When there is more than one page, the overview SHALL show a control below the results with the current page, the total number of pages, and buttons for the previous and next page. A button that leads nowhere SHALL be disabled.
 
+#### Scenario: Total number of pages
+- **WHEN** a user is on page 1 of 8 of the German overview
+- **THEN** the control reads "1 von 8 Seiten"
+
 #### Scenario: Next page
 - **WHEN** a user on page 1 activates the next button
 - **THEN** page 2 is shown
