@@ -23,6 +23,7 @@
   "index.filter.option.municipalities.empty": "Ancora nessun software di comuni.",
   "index.noresults": "Per questa autorità federale non è disponibile alcun codice sorgente nel catalogo.",
   "index.results": "risultati",
+  "index.resultList": "Elenco dei risultati di ricerca",
   "index.search": "Cerca per parola chiave…",
   "index.tools": "Guida OSS",
   "pagination.label": "Paginazione dei risultati",

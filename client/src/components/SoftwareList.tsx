@@ -44,7 +44,7 @@ export function SoftwareList({
           </div>
         </div>
         <h2 ref={headingRef} tabIndex={-1} className="sr-only">
-          Results list
+          {t("index.resultList")}
         </h2>
         <ul className="search-results-list">
           {items.map((s) => {

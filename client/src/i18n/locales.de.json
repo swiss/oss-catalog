@@ -23,6 +23,7 @@
   "index.filter.option.municipalities.empty": "Noch keine Software von Gemeinden vorhanden.",
   "index.noresults": "Für diese Bundesbehörde ist kein Quellcode im Katalog verfügbar",
   "index.results": "Suchergebnisse",
+  "index.resultList": "Liste der Suchergebnisse",
   "index.search": "Suche nach Stichwort…",
   "index.tools": "OSS Hilfsmittel",
   "pagination.label": "Seitennavigation der Suchergebnisse",

@@ -23,6 +23,7 @@
   "index.filter.option.municipalities.empty": "No software from municipalities yet.",
   "index.noresults": "The catalogue does not contain any source code for this federal authority.",
   "index.results": "results",
+  "index.resultList": "List of search results",
   "index.search": "Search by keyword…",
   "index.tools": "OSS Tools",
   "pagination.label": "Results pagination",
