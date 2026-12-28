@@ -10,3 +10,5 @@ minimumReleaseAge: 1440
 overrides:
   # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: svgo@4.1.0 still pins css-what ^7; drop once svgo allows >=8.1.0
   css-what: ^8.1.0
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and 4 more: css-select 6 pulls in domutils 3; drop once svgo allows css-select 7
+  css-select: ^7.0.0
