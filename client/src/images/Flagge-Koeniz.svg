@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<path fill="#fff" d="M0,0 H600 V600 H0 z"/>
+<path stroke="#000" stroke-width="150" d="M300,0 V600 M0,300 H600"/>
+<!-- Not part of the flag: separates its white corners from the white card. -->
+<path fill="none" stroke="#9ca3af" stroke-width="18" d="M9,9 H591 V591 H9 z"/>
+</svg>

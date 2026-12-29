@@ -4,6 +4,7 @@ import { RepositoryPlatformLogo } from "./RepositoryPlatformLogo.tsx";
 import { safeHref } from "@/lib/repoUrl";
 import { type Lang, useTranslations } from "@/i18n/utils";
 import { getCantonFlag } from "@/utils/cantonFlags";
+import { organisationLogos } from "@/utils/organisationLogos";
 import schweizFlag from "@/images/Wappen-Schweiz.svg";
 import {
   getCantonOfMunicipality,
@@ -31,6 +32,7 @@ export function SoftwareCard({
   const uri = software.publiccode.organisation?.uri;
   const kind = getOrganisationKind(uri);
   const cantonUri = kind === "canton" ? uri : getCantonOfMunicipality(uri);
+  const logo = uri ? organisationLogos[uri] : undefined;
   const flag =
     kind === "bund" ? schweizFlag : cantonUri && getCantonFlag(cantonUri);
   const flagLabel =
@@ -45,8 +47,16 @@ export function SoftwareCard({
       <div className="card__content">
         <div className="card__body">
           <div className="flex items-center">
-            {flag && (
-              <img src={flag.src} alt={flagLabel} className="logo__flag mr-6" />
+            {logo ? (
+              <img
+                src={logo.src}
+                alt={organisationName}
+                className="logo__flag w-auto! max-w-30! object-contain mr-6"
+              />
+            ) : (
+              flag && (
+                <img src={flag.src} alt={flagLabel} className="logo__flag mr-6" />
+              )
             )}
             <p className="meta-info">
               {software.publiccode.releaseDate && (
