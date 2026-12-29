@@ -5,6 +5,7 @@ import { SoftwareList } from "./SoftwareList";
 import { useStore } from "@nanostores/react";
 import {
   applyFiltersFromUrl,
+  currentPage,
   searchTerm,
   organisationType,
   selectionStore,
@@ -23,6 +24,7 @@ export default function SoftwareCatalogIsland({ lang, softwares }: Props) {
   const $organisationType = useStore(organisationType);
   const selectedUris = useStore(selectionStore($organisationType));
   const $searchTerm = useStore(searchTerm);
+  const $currentPage = useStore(currentPage, { ssr: "initial" });
   const t = useTranslations(lang);
 
   useEffect(() => {
@@ -76,5 +78,13 @@ export default function SoftwareCatalogIsland({ lang, softwares }: Props) {
     searchTexts,
   ]);
 
-  return <SoftwareList lang={lang} softwares={filteredSoftwares} t={t} />;
+  return (
+    <SoftwareList
+      lang={lang}
+      softwares={filteredSoftwares}
+      requestedPage={$currentPage}
+      onPageChange={(page) => currentPage.set(page)}
+      t={t}
+    />
+  );
 }
